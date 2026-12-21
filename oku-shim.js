@@ -1,9 +1,10 @@
 /* 億ヒト（GitHub版）: 記録はこの端末の中だけに保存する。ブリーフ・指数・割安株リストは data/ のファイルから読む。 */
 (()=>{
 const KEY='okuDB',CACHE='okuRemote',LOCAL=['holdings','watch','settings'];
-let S={holdings:{},watch:{},settings:{}},R={briefs:{},live:{},picks:{}};
+let S={holdings:{},watch:{},settings:{}},R={briefs:{},live:{},picks:{}},M={briefs:{},live:{},picks:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(CACHE));if(v&&typeof v==='object')R=Object.assign(R,v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem('okuManual'));if(v&&typeof v==='object')M=Object.assign(M,v)}catch(e){}
 const clone=o=>o==null?o:JSON.parse(JSON.stringify(o));
 const subs=new Set();
 function failWarn(){if(document.getElementById('okuFail'))return;const b=document.createElement('div');b.id='okuFail';b.setAttribute('role','alert');
@@ -12,7 +13,9 @@ function failWarn(){if(document.getElementById('okuFail'))return;const b=documen
  b.querySelector('button').onclick=()=>b.remove();document.body.appendChild(b)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){failWarn();return false}}
 function saveRemote(){try{localStorage.setItem(CACHE,JSON.stringify(R))}catch(e){}}
-const store=col=>LOCAL.includes(col)?S:R;
+const newer=(a,b)=>{if(!a)return b;if(!b)return a;const ka=String(a.date||'')+' '+String(a.at||''),kb=String(b.date||'')+' '+String(b.at||'');return kb>ka?b:a};
+function view(col){if(LOCAL.includes(col))return S[col]||{};const r=R[col]||{},m=M[col]||{},o=Object.assign({},r);for(const k in m)o[k]=col==='briefs'?m[k]:newer(r[k],m[k]);return o}
+const store=col=>({[col]:view(col)});
 function notify(){for(const f of subs)try{f()}catch(e){}}
 function docSnap(col,id){const v=(store(col)[col]||{})[id];return{id,exists:v!=null,data:()=>clone(v),metadata:{fromCache:false}}}
 function colSnap(col,ord,lim){let a=Object.entries(store(col)[col]||{}).map(([id,v])=>({id,v}));
@@ -45,5 +48,6 @@ loadRemote();setInterval(()=>{if(!document.hidden)loadRemote()},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadRemote()});
 window.claude={use:async n=>{if(n==='db')return DB;throw Object.assign(new Error('unavailable'),{code:'not_granted'})}};
 window.__oku={S:()=>S,save,notify,loadRemote,
+ putManual:(col,id,d)=>{M[col]=M[col]||{};M[col][id]=d;if(col==='briefs'){const ks=Object.keys(M.briefs).sort();ks.slice(0,Math.max(0,ks.length-30)).forEach(k=>delete M.briefs[k])}try{localStorage.setItem('okuManual',JSON.stringify(M))}catch(e){failWarn();return false}notify();return true},
  replaceAll:d=>{S={holdings:d.holdings||{},watch:d.watch||{},settings:d.settings||{}};const ok=save();notify();return ok}};
 })();

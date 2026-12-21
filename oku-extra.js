@@ -19,13 +19,14 @@ document.head.appendChild(st);
 
 /* ---- 手動チェック ---- */
 const mc=document.createElement('details');mc.className='mc';mc.id='mc';
-mc.innerHTML=`<summary><span>Claudeでチェック <small>株価・買い時</small></span><small id="mcLast"></small></summary>
+mc.innerHTML=`<summary><span>Claudeで更新 <small>株価・買い時・ブリーフ・指数</small></span><small id="mcLast"></small></summary>
 <div class="in">
-<ol><li>「依頼文をコピー」を押す</li><li>Claudeアプリを開いて、新しいチャットに貼り付けて送る</li><li>返事が来たら、返事を全部コピーして下の欄に貼り、「反映する」を押す</li></ol>
-<div class="row"><button class="pri" id="mcCopy" type="button">依頼文をコピー</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claudeを開く</a></div>
+<ol><li>更新したいものの「コピー」を押す</li><li>Claudeアプリを開いて、新しいチャットに貼り付けて送る</li><li>返事が来たら、返事を全部コピーして下の欄に貼り、「反映する」を押す</li></ol>
+<div class="row"><button class="pri" id="mcCopy" type="button">保有株・買い時監視</button><button class="pri" data-gen="brief" type="button">ブリーフ</button><button class="pri" data-gen="picks" type="button">割安株リスト</button><button class="pri" data-gen="live" type="button">指数</button></div>
+<div class="row"><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claudeを開く</a></div>
 <textarea id="mcIn" placeholder="ここにClaudeの返事を貼り付け"></textarea>
 <div class="row"><button class="pri" id="mcApply" type="button">反映する</button></div>
-<p class="mute" style="font-size:13px;margin:0">送るのは銘柄コード・取得単価・ライン・監視メモだけです。株数や現金は送りません。</p>
+<p class="mute" style="font-size:13px;margin:0">ブリーフは調べる量が多いので、返事まで数分かかります。保有株のチェックで送るのは銘柄コード・取得単価・ライン・監視メモだけです（株数や現金は送りません）。</p>
 </div>`;
 const al=$('#alerts');if(al)al.after(mc);
 const two=n=>String(n).padStart(2,'0');
@@ -50,14 +51,37 @@ level：3条件すべて→3、2つ→2、0〜1つ→1。確認できない条�
 最初に日本語で短くまとめを書き、最後にアプリに貼り付ける用のJSONを1つだけ \`\`\`json のコードブロックで出してください。形：
 {"oku":1,"at":"${now}","holdings":[{"code":"3350","price":136,"note":"一言"}],"watch":[{"id":"上のid","code":"","name":"","price":"1,978円","change":"+1.2%","per":"11.2倍","pbr":"0.78倍","yield":"3.5%","fy":"2027年3月期予想","sales":"","op":"","finNote":"","level":2,"checks":{"dip":{"ok":true,"text":"20〜40字"},"news":{"ok":false,"text":""},"value":{"ok":true,"text":""}},"summary":"判定の理由を1文"}]}
 price（保有株）は数値。change は下落なら "-" で始める。紹介であって売買の推奨ではない書き方にしてください。`}
+const jst=()=>{const n=new Date();return{d:`${n.getFullYear()}-${two(n.getMonth()+1)}-${two(n.getDate())}`,t:`${two(n.getHours())}:${two(n.getMinutes())}`,md:`${n.getMonth()+1}月${n.getDate()}日`,wd:'日月火水木金土'[n.getDay()]}};
+const TAIL=(type,shape)=>`
+
+最初に日本語で短くまとめを書き、最後にアプリに貼り付ける用のJSONを1つだけ \`\`\`json のコードブロックで出してください。形：
+{"okuType":"${type}","data":${shape}}
+数字は取得したページで確認し、記憶や推測で書かないでください。確認できない項目は空文字にしてください。change は下落なら "-" で始めます。銘柄は紹介であって売買の推奨ではない書き方にしてください。`;
+function genPrompt(type){const j=jst();
+ if(type==='live')return `日本株アプリ「億ヒト」の指数の帯を更新します。いま（${j.d} ${j.t}）時点の次の値と前日比をウェブで調べてください：日経平均、TOPIX、東証グロース市場250指数、ドル円、ビットコイン（ドル建て）、メタプラネット（3350。見つからなければ https://kabutan.jp/stock/?code=3350 ）。取引時間外なら直近の終値で構いません。`+TAIL('live',`{"date":"${j.d}","at":"値の時点 HH:MM","items":[{"label":"日経平均","value":"57,800.12","change":"+0.41%"},{"label":"TOPIX","value":"","change":""},{"label":"グロース250","value":"","change":""},{"label":"ドル円","value":"161.20円","change":"-0.17円"},{"label":"ビットコイン","value":"48,100ドル","change":"+0.4%"},{"label":"メタプラネット","code":"3350","value":"128円","change":"+1.59%"}]}`);
+ if(type==='picks')return `日本株アプリ「億ヒト」の「高配当・好業績の割安株」リストを作ります（${j.d}）。次の条件をすべて満たす東証上場株を10銘柄、ウェブで探して確認してください。
+- 予想配当利回り3%以上／今期会社予想が増益、または直近で上方修正・過去最高益見通し（減益・赤字は除く）／PBRおおむね1倍以下、またはPERが同業より明らかに低い（目安12倍以下）／時価総額300億円以上で普段から売買がある／同じ業種は最大3銘柄
+- 株価・利回り・PER・PBRは株探（https://kabutan.jp/stock/?code=証券コード）などで確認。株主優待があれば内容・必要株数・継続条件・権利月を50字前後で。
+- 「買い場サイン」signal:true は、直近1か月以内に上方修正・増配・自社株買い等の材料があり、かつ株価が25日線±3%以内まで押しているか材料と無関係な連れ安のときだけ。多くても3件、迷ったら付けない。`+TAIL('picks',`{"date":"${j.d}","items":[{"code":"6473","name":"","price":"1,978円（12/15終値）","yield":"3.5%","per":"11.2倍","pbr":"0.78倍","growth":"業績好調の根拠を1文","signal":false,"signalReason":"","note":"注意点を短く","yutai":""}]}`);
+ return `日本株アプリ「億ヒト」の今日（${j.d}、${j.wd}曜日）のブリーフを作ってください。投資家は割安投資50%（PBR1倍割れ＋還元強化・業績伸長）、テーマ投資30%（国策・大きな需要。損切り−10%）、スイング20%（25日線上向きの押し目・高値ブレイク・好決算後の追随。利確+10〜15%、損切り−5〜7%）で運用しています。
+ウェブで調べてください：前日の日経平均・TOPIX・グロース指数の終値と前日比、ドル円、前夜の米国市場（S&P500・NASDAQ・SOX）、ビットコインとメタプラネット（3350）の価格・最新ニュース、今日・今週の主要イベント、話題のテーマ、割安株の条件に合う最近の材料、スイング向けの動き、10バガー候補10銘柄（時価総額おおむね1,000億円未満、売上が年15〜20%以上伸びているか利益急拡大、成長が長く続く理由がある。赤字の研究開発段階は除く。同じ業種は最大3。注目度の高い順）。
+radio は車で聞く読み上げ原稿です。「割安投資のコーナー」「メタプラネットのコーナー」「10バガー候補のコーナー（上位3銘柄だけ）」の3つで、約3〜4分（1,000〜1,400字）、10〜16段落、1段落150字以内。①「おはようございます。${j.md}、${j.wd}曜日。億ヒト モーニングニュースです。」で始め、⑤「紹介した銘柄は売買の推奨ではありません。以上、億ヒト モーニングニュースでした。今日もルールを守って、いってらっしゃい。」で終える。耳で聞く書き方（数字は丸める、記号・URL・括弧・証券コードは使わない、英字社名はカタカナ、PBRは「ピービーアール」、PERは「ピーイーアール」）。`+TAIL('brief',`{"date":"${j.d}","headline":"今日の相場を一文で（40字以内）","market":[{"label":"日経平均","value":"","change":""}],"watch":[{"label":"ビットコイン（ドル建て）","value":"","change":"","note":""},{"label":"メタプラネット 3350","value":"","change":"","note":""}],"points":["要点3〜5個"],"value":[{"code":"","name":"","note":""}],"theme":[{"code":"","name":"","note":""}],"swing":[{"code":"","name":"","note":""}],"tenbagger":[{"code":"","name":"","yomi":"カタカナ社名","price":"","mcap":"","per":"","growth":"","reason":"","risk":""}],"events":[{"when":"12/22 8:50","what":""}],"radio":["段落1","段落2"],"sources":[{"title":"","url":"https://"}]}`)}
+async function copyText(p,msg){try{await navigator.clipboard.writeText(p);toast(msg||'コピーしました。Claudeアプリに貼り付けて送ってください')}catch(e){$('#mcIn').value=p;$('#mcIn').select();toast('自動でコピーできませんでした。欄の文字を長押ししてコピーしてください')}}
+mc.addEventListener('click',e=>{const b=e.target.closest('button[data-gen]');if(b)copyText(genPrompt(b.dataset.gen),`${b.textContent}の依頼文をコピーしました。Claudeアプリに貼り付けて送ってください`)});
 $('#mcCopy').addEventListener('click',async()=>{const p=buildPrompt();
  try{await navigator.clipboard.writeText(p);toast('コピーしました。Claudeアプリに貼り付けて送ってください')}
  catch(e){$('#mcIn').value=p;$('#mcIn').select();toast('自動でコピーできませんでした。欄の文字を長押ししてコピーしてください')}});
 function pickJSON(t){t=String(t||'');const m=t.match(/```(?:json)?\s*([\s\S]*?)```/g);const cands=[];if(m)m.forEach(b=>cands.push(b.replace(/```(?:json)?/,'').replace(/```$/,'')));
- const i=t.indexOf('{"oku"');if(i>=0)cands.push(t.slice(i));
- for(let c of cands){c=c.trim();for(let e=c.length;e>0;e=c.lastIndexOf('}',e-1)){try{const o=JSON.parse(c.slice(0,e+1));if(o&&o.oku)return o}catch(err){}if(e<=0)break}}
+ let i=t.indexOf('{"oku');if(i>=0)cands.push(t.slice(i));
+ for(let c of cands){c=c.trim();for(let e=c.length;e>0;e=c.lastIndexOf('}',e-1)){try{const o=JSON.parse(c.slice(0,e+1));if(o&&(o.oku||o.okuType))return o}catch(err){}if(e<=0)break}}
  return null}
 $('#mcApply').addEventListener('click',()=>{const r=pickJSON($('#mcIn').value);if(!r){toast('読み取れませんでした。返事の最後のJSONまで全部貼ってください');return}
+ if(r.okuType){const d=r.data||{},t=r.okuType,dd=String(d.date||jst().d).slice(0,10);let ok=false,lab='';
+  if(t==='brief'&&(d.headline||Array.isArray(d.points))){delete d.holdings;d.date=dd;ok=O.putManual('briefs',dd,d);lab='ブリーフ'}
+  else if(t==='picks'&&Array.isArray(d.items)){d.date=dd;ok=O.putManual('picks','today',d);lab='割安株リスト'}
+  else if(t==='live'&&Array.isArray(d.items)){d.date=dd;ok=O.putManual('live','now',d);lab='指数'}
+  if(!lab){toast('読み取れませんでした。返事の最後のJSONまで全部貼ってください');return}
+  if(ok){$('#mcIn').value='';mc.open=false;toast(lab+'を更新しました');if(t==='brief')setTimeout(()=>{const b=document.querySelector(`#bDays button[data-d="${dd}"]`);if(b)b.click()},80)}return}
  const s=O.S(),at=String(r.at||'').slice(0,20);let nh=0,nw=0;const hits=[];
  for(const x of Array.isArray(r.holdings)?r.holdings:[]){const p=Number(String(x.price??'').replace(/[^\d.]/g,''));if(!(p>0))continue;
   for(const id in s.holdings){const h=s.holdings[id];if(h.status==='closed'||String(h.code)!==String(x.code))continue;
