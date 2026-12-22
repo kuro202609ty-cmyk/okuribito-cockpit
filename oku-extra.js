@@ -15,6 +15,8 @@ const st=document.createElement('style');st.textContent=`
 .mc a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none}
 .bk{margin-top:22px}.bk .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bk label.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}`;
+st.textContent+=`
+.lite #idx,.lite #wl,.lite #picks,.lite nav.tabs a[href="#today"],.lite section[data-view="today"]{display:none!important}`;
 document.head.appendChild(st);
 
 /* ---- 手動チェック ---- */
@@ -28,7 +30,7 @@ mc.innerHTML=`<summary><span>Claudeで更新 <small>株価・買い時・ブリ�
 <div class="row"><button class="pri" id="mcApply" type="button">反映する</button></div>
 <p class="mute" style="font-size:13px;margin:0">ブリーフは調べる量が多いので、返事まで数分かかります。保有株のチェックで送るのは銘柄コード・取得単価・ライン・監視メモだけです（株数や現金は送りません）。</p>
 </div>`;
-const al=$('#alerts');if(al)al.after(mc);
+const al=$('#alerts');if(al){al.after(mc);mc.hidden=true}/* 手動更新の欄は表示しない */
 const two=n=>String(n).padStart(2,'0');
 function buildPrompt(){const s=O.S(),H=Object.values(s.holdings||{}).filter(h=>h&&h.status!=='closed'),W=Object.entries(s.watch||{}).map(([id,w])=>Object.assign({id},w));
  const n=new Date(),now=`${two(n.getMonth()+1)}/${two(n.getDate())} ${two(n.getHours())}:${two(n.getMinutes())}`;
@@ -96,7 +98,7 @@ $('#mcApply').addEventListener('click',()=>{const r=pickJSON($('#mcIn').value);i
  s.settings=s.settings||{};s.settings.check={at:at||'',done:new Date().toISOString()};
  if(O.save()){O.notify();$('#mcIn').value='';mc.open=false;showLast();toast(`反映しました（保有${nh}・監視${nw}）`+(hits.length?'　'+hits.join('、'):''))}});
 function showLast(){const c=O.S().settings?.check;$('#mcLast').textContent=c&&c.at?'前回 '+c.at:''}
-showLast();
+/* showLast */
 
 /* ---- バックアップ ---- */
 const rules=document.querySelector('section[data-view="rules"]');

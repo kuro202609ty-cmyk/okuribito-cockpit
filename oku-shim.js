@@ -44,8 +44,9 @@ async function loadRemote(){if(loading)return;loading=true;let changed=false;
  try{const v=await getJSON('data/live.json');if(v){R.live={now:v};changed=true}}catch(e){}
  try{const v=await getJSON('data/picks.json');if(v){R.picks={today:v};changed=true}}catch(e){}
  loading=false;if(changed){saveRemote();notify()}}
-loadRemote();setInterval(()=>{if(!document.hidden)loadRemote()},5*60*1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadRemote()});
+/* 毎日自動で更新できない項目（ブリーフ・割安株リスト・指数・買い時監視）はこの版では表示しない */
+if(!location.hash||location.hash==='#today')history.replaceState(null,'',location.pathname+location.search+'#holdings');
+document.documentElement.classList.add('lite');
 window.claude={use:async n=>{if(n==='db')return DB;throw Object.assign(new Error('unavailable'),{code:'not_granted'})}};
 window.__oku={S:()=>S,save,notify,loadRemote,
  putManual:(col,id,d)=>{M[col]=M[col]||{};M[col][id]=d;if(col==='briefs'){const ks=Object.keys(M.briefs).sort();ks.slice(0,Math.max(0,ks.length-30)).forEach(k=>delete M.briefs[k])}try{localStorage.setItem('okuManual',JSON.stringify(M))}catch(e){failWarn();return false}notify();return true},
