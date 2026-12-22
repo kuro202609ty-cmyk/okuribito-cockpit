@@ -47,6 +47,16 @@ async function loadRemote(){if(loading)return;loading=true;let changed=false;
 /* 毎日自動で更新できない項目（ブリーフ・割安株リスト・指数・買い時監視）はこの版では表示しない */
 if(!location.hash||location.hash==='#today')history.replaceState(null,'',location.pathname+location.search+'#cal');
 document.documentElement.classList.add('lite');
+
+/* 新しい版の確認：開いたときと戻ってきたときに調べ、変わっていたら読み込み直してお知らせする */
+const BUILD='2026-12-23-1';
+async function checkVersion(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const [v,note]=(await r.text()).split('\n');
+ if(v&&v.trim()===BUILD){try{sessionStorage.removeItem('okuReload')}catch(e){}return}
+ if(v&&v.trim()&&v.trim()!==BUILD){const n=Number(sessionStorage.getItem('okuReload')||0);if(n>2)return;sessionStorage.setItem('okuReload',String(n+1));localStorage.setItem('okuNews',(note||'').trim()||'新しい版になりました');location.reload()}}catch(e){}}
+checkVersion();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
+addEventListener('load',()=>{let m=null;try{m=localStorage.getItem('okuNews');localStorage.removeItem('okuNews')}catch(e){}
+ if(!m)return;const b=document.createElement('div');b.setAttribute('role','status');b.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:98;background:#0c0f12;color:#fff;border-radius:14px;padding:14px 44px 14px 16px;font-size:15px;box-shadow:0 8px 24px rgb(0 0 0/.3)';
+ b.innerHTML='<b style="display:block;color:#ffb400;margin-bottom:2px">億ヒトが新しくなりました</b>';b.appendChild(document.createTextNode(m));const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','閉じる');x.style.cssText='position:absolute;right:6px;top:6px;min-height:36px;min-width:36px;border:0;background:none;color:#fff;font-size:20px';x.onclick=()=>b.remove();b.appendChild(x);document.body.appendChild(b);setTimeout(()=>b.remove(),9000)});
 window.claude={use:async n=>{if(n==='db')return DB;throw Object.assign(new Error('unavailable'),{code:'not_granted'})}};
 window.__oku={S:()=>S,save,notify,loadRemote,
  putManual:(col,id,d)=>{M[col]=M[col]||{};M[col][id]=d;if(col==='briefs'){const ks=Object.keys(M.briefs).sort();ks.slice(0,Math.max(0,ks.length-30)).forEach(k=>delete M.briefs[k])}try{localStorage.setItem('okuManual',JSON.stringify(M))}catch(e){failWarn();return false}notify();return true},
