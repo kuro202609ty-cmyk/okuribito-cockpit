@@ -24,8 +24,6 @@ const st=document.createElement('style');st.textContent=`
 .calnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:-6px 0 -2px}
 .calnav b{font-size:14px;font-weight:600;color:var(--mute);min-width:6.5em;text-align:center}
 .calnav button{min-width:44px;min-height:34px;padding:0;font-size:12px;color:#e8251a;opacity:.6;background:transparent;border:0}
-.lite nav.tabs a[href="#holdings"]{display:none!important}
-section[data-view="holdings"].withcal{display:block;padding-top:8px}
 section[data-view="cal"] header.top{background:none;margin-top:12px}
 section[data-view="cal"] header.top>.band{padding:0;max-width:none}
 .cal{touch-action:pan-y}
@@ -42,10 +40,6 @@ sec.innerHTML=`<div class="calnav"><button type="button" id="cPrev" aria-label="
 <div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
 const top=document.querySelector('header.top');if(top)sec.appendChild(top);
-const hsec=document.querySelector('section[data-view="holdings"]');
-const sync=()=>{const c=sec.classList.contains('on');if(hsec)hsec.classList.toggle('withcal',c)};
-addEventListener('hashchange',()=>setTimeout(sync,0));
-if(location.hash==='#holdings')history.replaceState(null,'','#cal');
 dispatchEvent(new HashChangeEvent('hashchange'));
 
 const today=new Date();today.setHours(0,0,0,0);const TK=key(today);
