@@ -21,9 +21,10 @@ const st=document.createElement('style');st.textContent=`
 .cal .p{font-size:11px;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
 .cal .t{font-size:10px;white-space:nowrap;color:light-dark(#6a3fb5,#c4a8ff);font-weight:700}
 .cal .m{font-size:10px;line-height:1.2;background:light-dark(#fff8d6,#3a3418);border-radius:3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.calnav{display:flex;align-items:center;justify-content:center;gap:8px}
-.calnav b{font-size:17px;min-width:7em;text-align:center}
-.calnav button{min-width:52px;min-height:42px;font-size:18px;color:#e8251a;background:light-dark(#fdeaea,#3a2222);border:0}
+.calnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:-6px 0 -2px}
+.calnav b{font-size:15px;min-width:6.5em;text-align:center}
+.calnav button{min-width:44px;min-height:36px;padding:0;font-size:14px;color:#e8251a;background:transparent;border:0}
+.cal{touch-action:pan-y}
 .calsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .calsum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .calsum span{display:block;font-size:12px;color:var(--mute)}.calsum b{font-size:clamp(18px,5.5vw,24px);white-space:nowrap}
@@ -82,7 +83,11 @@ function openDay(k){
   if(O.save()){O.notify();box.remove()}});
 }
 $('#cGrid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b)openDay(b.dataset.k)});
-$('#cPrev').addEventListener('click',()=>{view.setMonth(view.getMonth()-1);render()});
-$('#cNext').addEventListener('click',()=>{view.setMonth(view.getMonth()+1);render()});
+const mv=n=>{view.setMonth(view.getMonth()+n);render()};
+$('#cPrev').addEventListener('click',()=>mv(-1));$('#cNext').addEventListener('click',()=>mv(1));
+{let sx=null,sy=0,sw=false;const g=$('#cGrid');
+ g.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=false});
+ g.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=true;mv(dx<0?1:-1)}});
+ g.addEventListener('click',e=>{if(sw){sw=false;e.stopImmediatePropagation()}},true)}
 O.on(render);render();
 })();

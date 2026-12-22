@@ -49,7 +49,7 @@ if(!location.hash||location.hash==='#today')history.replaceState(null,'',locatio
 document.documentElement.classList.add('lite');
 
 /* 新しい版の確認：開いたときと戻ってきたときに調べ、変わっていたら読み込み直してお知らせする */
-const BUILD='2026-12-23-2';
+const BUILD='2026-12-23-3';
 async function checkVersion(){try{const r=await fetch('version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const [v,note]=(await r.text()).split('\n');
  if(v&&v.trim()===BUILD){try{sessionStorage.removeItem('okuReload')}catch(e){}return}
  if(v&&v.trim()&&v.trim()!==BUILD){const n=Number(sessionStorage.getItem('okuReload')||0);if(n>2)return;sessionStorage.setItem('okuReload',String(n+1));localStorage.setItem('okuNews',(note||'').trim()||'新しい版になりました');location.reload()}}catch(e){}}
