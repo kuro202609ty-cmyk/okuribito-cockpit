@@ -26,6 +26,8 @@ const st=document.createElement('style');st.textContent=`
 .calnav button{min-width:44px;min-height:34px;padding:0;font-size:12px;color:#e8251a;opacity:.6;background:transparent;border:0}
 .lite nav.tabs a[href="#holdings"]{display:none!important}
 section[data-view="holdings"].withcal{display:block;padding-top:8px}
+section[data-view="cal"] header.top{background:none;margin-top:12px}
+section[data-view="cal"] header.top>.band{padding:0;max-width:none}
 .cal{touch-action:pan-y}
 .calsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .calsum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -39,6 +41,7 @@ const sec=document.createElement('section');sec.dataset.view='cal';sec.className
 sec.innerHTML=`<div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
 <div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
+const top=document.querySelector('header.top');if(top)sec.appendChild(top);
 const hsec=document.querySelector('section[data-view="holdings"]');
 const sync=()=>{const c=sec.classList.contains('on');if(hsec)hsec.classList.toggle('withcal',c)};
 addEventListener('hashchange',()=>setTimeout(sync,0));
