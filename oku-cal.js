@@ -33,8 +33,7 @@ const st=document.createElement('style');st.textContent=`
 document.head.appendChild(st);
 
 const sec=document.createElement('section');sec.dataset.view='cal';sec.className='band';
-sec.innerHTML=`<h2>カレンダー</h2><p class="mute" style="margin:0;font-size:14px">売って確定した利益は「決済」の記録から自動で入ります。積立は日付を押して入れます。</p>
-<div class="calnav" style="margin-top:10px"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
+sec.innerHTML=`<div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
 <div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
 dispatchEvent(new HashChangeEvent('hashchange'));
