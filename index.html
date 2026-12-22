@@ -197,7 +197,7 @@ ul.li{margin:0;padding-left:1.1em}ul.li li{margin:4px 0}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <nav class="tabs" aria-label="表示切替"><div class="in">
-  <a href="#today">今日</a><a href="#holdings">保有</a><a href="#journal">記録</a><a href="#rules">ルール</a>
+  <a href="#cal">カレンダー</a><a href="#today">今日</a><a href="#holdings">保有</a><a href="#journal">記録</a><a href="#rules">ルール</a>
 </div></nav>
 
 <main>
@@ -341,8 +341,8 @@ let H=[],B=[],cash=null,cashVer=null,db=null,editId=null,closeId=null,hf='all',b
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2600)};
 
 /* ---------- routing ---------- */
-const views=['today','holdings','journal','rules'];
-const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+const views=['cal','today','holdings','journal','rules'];
+const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'cal';
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))};
 addEventListener('hashchange',route);route();
@@ -693,5 +693,6 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 }
 </script>
 <script src="oku-extra.js"></script>
+<script src="oku-cal.js"></script>
 </body>
 </html>

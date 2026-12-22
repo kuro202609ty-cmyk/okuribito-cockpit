@@ -103,13 +103,13 @@ function showLast(){const c=O.S().settings?.check;$('#mcLast').textContent=c&&c.
 /* ---- バックアップ ---- */
 const rules=document.querySelector('section[data-view="rules"]');
 const bk=document.createElement('div');bk.className='card bk';
-bk.innerHTML=`<h3>データのバックアップ</h3><p class="mute" style="margin:0;font-size:14px">保有銘柄・売買記録・現金・買い時監視は、このiPhoneの中にだけ保存されています。ときどきバックアップを作って「ファイル」アプリやiCloud Driveに保存してください。機種変更のときもこのファイルで戻せます。</p>
+bk.innerHTML=`<h3>データのバックアップ</h3><p class="mute" style="margin:0;font-size:14px">保有銘柄・売買記録・現金・カレンダーの積立は、このiPhoneの中にだけ保存されています。ときどきバックアップを作って「ファイル」アプリやiCloud Driveに保存してください。機種変更のときもこのファイルで戻せます。</p>
 <p class="mute" style="font-size:13px;margin:8px 0 0">最後のバックアップ：<b id="bkLast"></b></p>
 <div class="row"><button class="pri" id="bkMake" type="button">バックアップを作る</button><label class="btn">バックアップから戻す<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>`;
 if(rules)rules.appendChild(bk);
 const lastTxt=()=>{$('#bkLast').textContent=O.S().settings?.backup?.at||'まだありません'};lastTxt();
 $('#bkMake').addEventListener('click',async()=>{const s=O.S(),n=new Date(),stamp=`${n.getFullYear()}-${two(n.getMonth()+1)}-${two(n.getDate())}`;
- const data={app:'okuhito',version:1,created:n.toISOString(),holdings:s.holdings,watch:s.watch,settings:s.settings};
+ const data={app:'okuhito',version:1,created:n.toISOString(),holdings:s.holdings,watch:s.watch,settings:s.settings,days:s.days};
  const name=`okuhito-backup-${stamp}.json`,blob=new Blob([JSON.stringify(data)],{type:'application/json'});
  try{const file=new File([blob],name,{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'億ヒトのバックアップ'});
@@ -119,9 +119,9 @@ $('#bkMake').addEventListener('click',async()=>{const s=O.S(),n=new Date(),stamp
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
  try{d=JSON.parse(await f.text())}catch(err){toast('このファイルは読み込めません');return}
  if(!d||d.app!=='okuhito'){toast('億ヒトのバックアップではないようです');return}
- const n=Object.values(d.holdings||{}).length,w=Object.values(d.watch||{}).length;
+ const n=Object.values(d.holdings||{}).length,w=Object.values(d.days||{}).length;
  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
- box.innerHTML=`<div class="dlg"><h3>バックアップから戻す</h3><p>このバックアップ（銘柄${n}件・監視${w}件）の内容に置き換えます。今このiPhoneに入っている記録は消えます。</p><div class="acts"><button type="button" data-x>やめる</button><button type="button" class="pri" data-ok>置き換える</button></div></div>`;
+ box.innerHTML=`<div class="dlg"><h3>バックアップから戻す</h3><p>このバックアップ（銘柄${n}件・カレンダー${w}日分）の内容に置き換えます。今このiPhoneに入っている記録は消えます。</p><div class="acts"><button type="button" data-x>やめる</button><button type="button" class="pri" data-ok>置き換える</button></div></div>`;
  document.body.appendChild(box);
  box.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===box)box.remove();
   if(ev.target.closest('[data-ok]')){box.remove();if(O.replaceAll(d)){lastTxt();showLast();toast('バックアップから戻しました')}}})});

@@ -1,7 +1,7 @@
 /* 億ヒト（GitHub版）: 記録はこの端末の中だけに保存する。ブリーフ・指数・割安株リストは data/ のファイルから読む。 */
 (()=>{
-const KEY='okuDB',CACHE='okuRemote',LOCAL=['holdings','watch','settings'];
-let S={holdings:{},watch:{},settings:{}},R={briefs:{},live:{},picks:{}},M={briefs:{},live:{},picks:{}};
+const KEY='okuDB',CACHE='okuRemote',LOCAL=['holdings','watch','settings','days'];
+let S={holdings:{},watch:{},settings:{},days:{}},R={briefs:{},live:{},picks:{}},M={briefs:{},live:{},picks:{}};
 try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&typeof v==='object')S=Object.assign(S,v)}catch(e){}
 try{const v=JSON.parse(localStorage.getItem(CACHE));if(v&&typeof v==='object')R=Object.assign(R,v)}catch(e){}
 try{const v=JSON.parse(localStorage.getItem('okuManual'));if(v&&typeof v==='object')M=Object.assign(M,v)}catch(e){}
@@ -45,10 +45,11 @@ async function loadRemote(){if(loading)return;loading=true;let changed=false;
  try{const v=await getJSON('data/picks.json');if(v){R.picks={today:v};changed=true}}catch(e){}
  loading=false;if(changed){saveRemote();notify()}}
 /* 毎日自動で更新できない項目（ブリーフ・割安株リスト・指数・買い時監視）はこの版では表示しない */
-if(!location.hash||location.hash==='#today')history.replaceState(null,'',location.pathname+location.search+'#holdings');
+if(!location.hash||location.hash==='#today')history.replaceState(null,'',location.pathname+location.search+'#cal');
 document.documentElement.classList.add('lite');
 window.claude={use:async n=>{if(n==='db')return DB;throw Object.assign(new Error('unavailable'),{code:'not_granted'})}};
 window.__oku={S:()=>S,save,notify,loadRemote,
  putManual:(col,id,d)=>{M[col]=M[col]||{};M[col][id]=d;if(col==='briefs'){const ks=Object.keys(M.briefs).sort();ks.slice(0,Math.max(0,ks.length-30)).forEach(k=>delete M.briefs[k])}try{localStorage.setItem('okuManual',JSON.stringify(M))}catch(e){failWarn();return false}notify();return true},
- replaceAll:d=>{S={holdings:d.holdings||{},watch:d.watch||{},settings:d.settings||{}};const ok=save();notify();return ok}};
+ on:f=>subs.add(f),
+ replaceAll:d=>{S={holdings:d.holdings||{},watch:d.watch||{},settings:d.settings||{},days:d.days||{}};const ok=save();notify();return ok}};
 })();
