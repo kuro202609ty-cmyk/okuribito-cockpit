@@ -125,4 +125,24 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
  document.body.appendChild(box);
  box.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===box)box.remove();
   if(ev.target.closest('[data-ok]')){box.remove();if(O.replaceAll(d)){lastTxt();showLast();toast('バックアップから戻しました')}}})});
+
+/* ---- ルールの3戦略：当てはまる株を10個探す（Claudeに聞く） ---- */
+{const P={
+ value:{n:'割安投資',c:'PBR1倍割れ、またはPERが同業より明らかに低い。そのうえでROE改善・増配・自社株買いなど株主還元の強化があり、業績も伸びている東証上場株。保有の目安は1〜3年。上方修正・還元強化の直後や、地合い悪化での連れ安は買い場の候補。'},
+ theme:{n:'テーマ投資',c:'国策や大きな需要の流れ（防衛、半導体、AI向け電力・データセンター、宇宙など、いま話題のテーマ）に乗る東証上場株。テーマの本命1社と、出遅れの二番手を含める。話題になり始めた初動か、最初の急騰後の押し目にあるもの。保有の目安は3〜12か月、損切りは買値から−10%。'},
+ swing:{n:'スイング',c:'25日移動平均線が上向きで押し目にある、出来高を伴って高値をブレイクした、好決算の直後で上昇が続いている、のどれかに当てはまる東証上場株。保有の目安は数日〜数週間、利確+10〜15%、損切り−5〜7%で、利益が損失の2倍以上見込める形のもの。'}};
+ const n=new Date(),d=`${n.getFullYear()}/${n.getMonth()+1}/${n.getDate()}`;
+ const prompt=k=>`日本株で「${P[k].n}」の条件に当てはまる銘柄を、いま（${d}）の情報で10銘柄ピックアップしてください。
+条件：${P[k].c}
+- ウェブで最新の情報を調べ、株価・PER・PBR・配当利回りなどの数字は株探（https://kabutan.jp/stock/?code=証券コード）などのページで確認してください。記憶や推測で書かず、確認できない数字は「—」にしてください。
+- 同じ業種は最大3銘柄までにしてください。
+- 表にまとめてください：銘柄名・証券コード・株価・PER/PBR（または利回り）・当てはまる理由（1文）・注意点（1文）・目安（買い場や損切りの目安）。
+- 注目度の高い順に並べ、最後に全体のまとめを2〜3行で。
+- 紹介であって売買の推奨ではない書き方にしてください。`;
+ const cs=document.createElement('style');cs.textContent=`.pickbtn{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:12px;min-height:44px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}`;document.head.appendChild(cs);
+ const cards=[...document.querySelectorAll('section[data-view="rules"] .card')];const keys=['value','theme','swing'];
+ cards.slice(0,3).forEach((card,i)=>{const k=keys[i];if(!card.querySelector('h3')||!card.querySelector('h3').textContent.includes(P[k].n))return;
+  const a=document.createElement('a');a.className='pickbtn';a.target='_blank';a.rel='noopener';a.textContent='当てはまる株を10個探す';
+  a.addEventListener('click',async()=>{const p=prompt(k);a.href='https://claude.ai/new?q='+encodeURIComponent(p);try{await navigator.clipboard.writeText(p)}catch(e){}toast('Claudeを開きます。依頼文が入っていなければ、貼り付けて送ってください')});
+  a.href='https://claude.ai/new?q='+encodeURIComponent(prompt(k));card.appendChild(a)});}
 })();
