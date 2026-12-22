@@ -22,8 +22,10 @@ const st=document.createElement('style');st.textContent=`
 .cal .t{font-size:10px;white-space:nowrap;color:light-dark(#6a3fb5,#c4a8ff);font-weight:700}
 .cal .m{font-size:10px;line-height:1.2;background:light-dark(#fff8d6,#3a3418);border-radius:3px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .calnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:-6px 0 -2px}
-.calnav b{font-size:15px;min-width:6.5em;text-align:center}
-.calnav button{min-width:44px;min-height:36px;padding:0;font-size:14px;color:#e8251a;background:transparent;border:0}
+.calnav b{font-size:14px;font-weight:600;color:var(--mute);min-width:6.5em;text-align:center}
+.calnav button{min-width:44px;min-height:34px;padding:0;font-size:12px;color:#e8251a;opacity:.6;background:transparent;border:0}
+.lite nav.tabs a[href="#holdings"]{display:none!important}
+section[data-view="holdings"].withcal{display:block;padding-top:8px}
 .cal{touch-action:pan-y}
 .calsum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .calsum div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -37,6 +39,10 @@ const sec=document.createElement('section');sec.dataset.view='cal';sec.className
 sec.innerHTML=`<div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
 <div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
+const hsec=document.querySelector('section[data-view="holdings"]');
+const sync=()=>{const c=sec.classList.contains('on');if(hsec)hsec.classList.toggle('withcal',c)};
+addEventListener('hashchange',()=>setTimeout(sync,0));
+if(location.hash==='#holdings')history.replaceState(null,'','#cal');
 dispatchEvent(new HashChangeEvent('hashchange'));
 
 const today=new Date();today.setHours(0,0,0,0);const TK=key(today);
