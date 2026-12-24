@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-23-7"></script>
+<script src="oku-shim.js?v=2026-12-24-1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -118,6 +118,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .nm{display:inline}
 .yt{display:flex;gap:6px;align-items:flex-start;margin-bottom:6px;padding:6px 8px;border-radius:6px;background:light-dark(#fdecea,#2e1614)}
 .yt .yu{margin:2px 0 0}
+.hlr{grid-template-columns:minmax(0,1fr) 44px 54px 82px 44px}
+.hlr>.c.v{white-space:nowrap;font-size:11px;padding-inline:3px}
+.hlr .mg{font-size:9px;padding:1px 4px;display:inline-block;margin-top:2px}
+.hlr>.c.v{text-align:right;line-height:1.35}
+.hg{margin-top:12px}.hgh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:0 0 6px;font-size:14px}.hgh b{font-size:16px}
+.mg{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px;background:#0a5cff;color:#fff;white-space:nowrap}
+.hk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:4px 0}.hk span{color:var(--mute)}
 .ptx{padding:8px 10px 10px;border-top:1px dashed var(--line);font-size:14px;line-height:1.5}
 .pkh b{font-size:16px}
 .badge{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--t);color:#0c0f12;white-space:nowrap}
@@ -293,6 +300,11 @@ td.r,th.r{text-align:right}
     <label>買付日<input id="f_opened" type="date"></label>
     <label>損切りライン（円）<input id="f_stop" type="number" inputmode="decimal" step="any" min="0"></label>
     <label>利確目標（円）<input id="f_target" type="number" inputmode="decimal" step="any" min="0"></label>
+    <label>口座<select id="f_account"><option value="cash">現物</option><option value="margin">信用（買建）</option></select></label>
+    <label>返済期限（信用のみ）<input id="f_expiry" placeholder="無期限 / 6ヵ月"></label>
+    <label>1株あたり年間配当（円）<input id="f_dps" type="number" inputmode="decimal" step="any" min="0"></label>
+    <label>優待がもらえる株数<input id="f_yutaiMin" type="number" inputmode="numeric" min="0" placeholder="例：100"></label>
+    <label class="w">株主優待の内容（なければ空欄）<textarea id="f_yutai" rows="2" placeholder="例：100株以上でクオカード500円（3月末）"></textarea></label>
     <label class="w">買った理由（崩れたら売る）<textarea id="f_thesis" rows="3"></textarea></label>
   </div>
   <p class="mute" id="f_hint" style="font-size:14px;margin:10px 0 0"></p>
@@ -394,12 +406,13 @@ $('#fold').addEventListener('toggle',()=>savePrefs());
 
 /* ---------- calc ---------- */
 const px=h=>Number(h.price)>0?Number(h.price):Number(h.cost);
-const mv=h=>px(h)*Number(h.shares||0);
+const isM=h=>h.account==='margin';
+const mv=h=>isM(h)?(px(h)-Number(h.cost))*Number(h.shares||0):px(h)*Number(h.shares||0);
 const open=()=>H.filter(h=>h.status!=='closed');
 const closed=()=>H.filter(h=>h.status==='closed').sort((a,b)=>String(b.closed).localeCompare(String(a.closed)));
 
 function renderTop(){
-  const o=open(),inv=o.reduce((s,h)=>s+mv(h),0),costs=o.reduce((s,h)=>s+h.cost*h.shares,0),c=Number(cash)||0,tot=inv+c;
+  const o=open(),inv=o.reduce((s,h)=>s+mv(h),0),costs=o.reduce((s,h)=>s+(isM(h)?0:h.cost*h.shares),0),c=Number(cash)||0,tot=inv+c;
   const Y=v=>MASK?'¥••••••':yen(v),P=v=>MASK?'••••••':v;
   $('#maskBtn').textContent=MASK?'表示':'隠す';$('#maskBtn').setAttribute('aria-pressed',String(MASK));
   $('#total').textContent=Y(tot);
@@ -424,16 +437,24 @@ function renderHoldings(){
   $('#hFilter').innerHTML=[['all','すべて'],...Object.entries(ST).map(([k,s])=>[k,s.n])].map(([k,n])=>`<button data-f="${k}" aria-pressed="${hf===k}">${n}</button>`).join('');
   const o=open().filter(h=>hf==='all'||h.strategy===hf);
   if(!o.length){$('#hWrap').innerHTML=`<div class="empty">${db?'まだ保有銘柄がありません。「＋ 銘柄を追加」から登録しましょう。':'データを読み込み中…'}</div>`;return}
-  $('#hWrap').innerHTML=`<table class="stack"><thead><tr><th>銘柄</th><th>戦略</th><th class="r">株数</th><th class="r">取得</th><th class="r">現在</th><th class="r">損益</th><th>ライン</th><th></th></tr></thead><tbody>${
-  o.map(h=>{const p=px(h),pl=(p-h.cost)*h.shares,r=h.cost?p/h.cost-1:0,s=ST[h.strategy]||ST.value;
+  const n2=v=>Number(v||0).toLocaleString('ja-JP');
+  const row=h=>{const p=px(h),pl=(p-h.cost)*h.shares,r=h.cost?p/h.cost-1:0,s=ST[h.strategy]||ST.value,m=isM(h),dps=Number(h.dps)||0,yl=p>0&&dps>0?dps/p*100:0;
     const f=h.stop&&Number(h.price)>0&&h.price<=h.stop?'<span class="flag">損切り</span>':h.target&&Number(h.price)>0&&h.price>=h.target?'<span class="flag ok">利確</span>':'';
-    return `<tr><td><b>${esc(h.name)}</b> <span class="mute num">${esc(h.code)}</span> <a class="go" href="${esc(qurl(h.name,h.code))}" target="_blank" rel="noopener">株価↗</a> ${f}${h.thesis?`<div class="mute" style="font-size:13px">${esc(h.thesis)}</div>`:''}</td>
-    <td><span class="tag"><span class="dot" style="background:${s.c}"></span>${s.n}</span></td>
-    <td class="r num">${Number(h.shares).toLocaleString('ja-JP')}</td><td class="r num">${yen(h.cost)}</td>
-    <td class="r num">${Number(h.price)>0?yen(h.price):'<span class="mute">未入力</span>'}${h.priceAt?`<div class="mute" style="font-size:12px">${esc(h.priceAt)}</div>`:''}</td>
-    <td class="r num ${pl>=0?'pos':'neg'}">${sgn(pl)}<div style="font-size:13px">${pct(r)}</div></td>
-    <td class="num" style="font-size:13px">${h.stop?'損 '+yen(h.stop):''}${h.stop&&h.target?'<br>':''}${h.target?'利 '+yen(h.target):''}</td>
-    <td><button class="rowbtn" data-e="${esc(h.id)}">編集</button> <button class="rowbtn" data-c="${esc(h.id)}">決済</button></td></tr>`}).join('')}</tbody></table>`;
+    const ymin=Number(h.yutaiMin)||0,elig=h.yutai?(m?'<span class="neg">信用買いでは優待はもらえません（現物で持つ必要があります）</span>':ymin?(h.shares>=ymin?`<span class="pos">✓ 対象の株数です（${n2(ymin)}株以上）</span>`:`<span class="neg">あと${n2(ymin-h.shares)}株で対象（${n2(ymin)}株以上）</span>`):''):'';
+    return `<details class="ptd"><summary class="ptr hlr"><div class="c n"><span class="nm"><b>${esc(h.name)}</b>${h.yutai?'<span class="yu" title="株主優待あり">優</span>':''}</span><span class="mute num">${esc(h.code)}${m?` <span class="mg">信用${h.expiry?'・'+esc(h.expiry):''}</span>`:''}</span>${f}</div><div class="c v">${n2(h.shares)}</div><div class="c v"><span>${Number(h.price)>0?n2(h.price):'—'}<br><span class="mute">${n2(h.cost)}</span></span></div><div class="c v ${pl>=0?'pos':'neg'}"><span>${sgn(pl)}<br>${pct(r)}</span></div><div class="c v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}</div></summary>
+    <div class="ptx">
+      <div class="hk"><span>戦略</span><b><span class="dot" style="background:${s.c};display:inline-block;margin-right:4px"></span>${s.n}</b><span>評価額</span><b class="num">${m?'建玉 '+yen(p*h.shares):yen(p*h.shares)}</b>${h.priceAt?`<span>株価の時点</span><b>${esc(h.priceAt)}</b>`:''}</div>
+      <div class="hk"><span>年間配当</span><b>${dps?`1株${n2(dps)}円・利回り${yl.toFixed(2)}%`:(h.dps===0||h.dps==='0'?'なし（無配）':'未入力')}</b>${dps&&!m?`<span>受取見込み</span><b class="pos">年 約${yen(dps*h.shares)}（税引前）</b>`:''}</div>
+      ${m&&dps?'<p class="mute" style="font-size:13px;margin:4px 0">信用買いは配当金ではなく「配当落調整金」（税引き後に相当する額）を受け取ります。</p>':''}
+      ${h.yutai?`<div class="yt"><span class="yu">優</span><span><b>株主優待</b>：${esc(h.yutai)}<br>${elig}</span></div>`:'<p class="mute" style="font-size:13px;margin:4px 0">株主優待：なし</p>'}
+      ${(h.stop||h.target)?`<div class="hk"><span>ライン</span><b>${h.stop?'損切り '+yen(h.stop):''}${h.stop&&h.target?'・':''}${h.target?'利確 '+yen(h.target):''}</b></div>`:''}
+      ${h.thesis?`<p class="mute" style="font-size:13px;margin:4px 0">${esc(h.thesis)}</p>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="rowbtn" data-e="${esc(h.id)}">編集</button><button class="rowbtn" data-c="${esc(h.id)}">決済</button><a class="go" style="align-self:center" href="${esc(qurl(h.name,h.code))}" target="_blank" rel="noopener">株価を見る↗</a></div>
+    </div></details>`};
+  const grp=(title,list)=>{if(!list.length)return'';const pl=list.reduce((a,h)=>a+(px(h)-h.cost)*h.shares,0),cb=list.reduce((a,h)=>a+h.cost*h.shares,0),dv=list.filter(h=>!isM(h)).reduce((a,h)=>a+(Number(h.dps)||0)*h.shares,0);
+    return `<div class="hg"><div class="hgh"><b>${title}</b><span class="mute">${list.length}銘柄</span><span class="num ${pl>=0?'pos':'neg'}">${sgn(pl)}（${pct(cb?pl/cb:0)}）</span>${dv?`<span class="mute">配当 年約${yen(dv)}</span>`:''}</div>
+    <div class="pt"><div class="ptr pth hlr"><div class="c n">銘柄</div><div class="c v">株数</div><div class="c v">現在<br>取得</div><div class="c v">損益</div><div class="c v">利回り</div></div>${list.map(row).join('')}</div></div>`};
+  $('#hWrap').innerHTML=grp('現物',o.filter(h=>!isM(h)))+grp('信用（買建）',o.filter(isM))+'<p class="pkf" style="margin-top:8px">行をタップすると配当・優待・ラインが開きます。<span class="yu" style="width:15px;height:15px;font-size:9px">優</span>は株主優待あり。</p>';
 }
 
 function renderJournal(){
@@ -595,13 +616,13 @@ const renderAll=()=>{renderTop();renderHoldings();renderJournal();renderBrief()}
 renderAll();
 
 /* ---------- forms ---------- */
-const F=['code','name','strategy','shares','cost','price','opened','stop','target','thesis'];
-const NUM=['shares','cost','price','stop','target'];
+const F=['code','name','strategy','shares','cost','price','opened','stop','target','thesis','account','expiry','dps','yutaiMin','yutai'];
+const NUM=['shares','cost','price','stop','target','dps','yutaiMin'];
 function hint(){const s=$('#f_strategy').value,c=Number($('#f_cost').value);if(!c){$('#f_hint').textContent='';return}
   const r={value:[-.15,null],theme:[-.10,null],swing:[-.06,.12]}[s];
   $('#f_hint').textContent=`ルールの目安：損切り ${yen(c*(1+r[0]))}`+(r[1]?`、利確 ${yen(c*(1+r[1]))}`:'')+'（空欄なら自動で入ります）'}
 function openForm(id){editId=id;const h=H.find(x=>x.id===id)||{strategy:hf!=='all'?hf:'value',opened:today()};
-  F.forEach(k=>$('#f_'+k).value=h[k]??'');$('#dlgT').textContent=id?'銘柄を編集':'銘柄を追加';$('#delBtn').style.display=id?'':'none';hint();$('#ov').classList.add('on');$('#f_code').focus()}
+  F.forEach(k=>$('#f_'+k).value=h[k]??'');if(!$('#f_account').value)$('#f_account').value='cash';$('#dlgT').textContent=id?'銘柄を編集':'銘柄を追加';$('#delBtn').style.display=id?'':'none';hint();$('#ov').classList.add('on');$('#f_code').focus()}
 const shut=()=>document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'));
 $('#addBtn').addEventListener('click',()=>{if(!db)return toast('保存先に接続中です。少し待ってください');openForm(null)});
 $('#cancelBtn').addEventListener('click',shut);$('#c_cancel').addEventListener('click',shut);$('#k_cancel').addEventListener('click',shut);
@@ -692,7 +713,7 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-23-7"></script>
-<script src="oku-cal.js?v=2026-12-23-7"></script>
+<script src="oku-extra.js?v=2026-12-24-1"></script>
+<script src="oku-cal.js?v=2026-12-24-1"></script>
 </body>
 </html>
