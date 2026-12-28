@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-28-1"></script>
+<script src="oku-shim.js?v=2026-12-28-2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -194,6 +194,12 @@ nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--ink)}
 section[data-view]{display:none}section[data-view].on{display:block}
 h2{font-size:clamp(24px,4vw,32px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+nav.tabs{position:sticky}
+nav.tabs .in{padding-right:56px}
+.xbk{position:absolute;right:max(calc(5vw - 30px),6px);top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgb(0 0 0/.15);z-index:6}
+.dlg{position:relative}
+.xdl{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;margin:0;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 1px 4px rgb(0 0 0/.2)}
+
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:14px}
 .card h3{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -205,7 +211,7 @@ ul.li{margin:0;padding-left:1.1em}ul.li li{margin:4px 0}
 </style>
 <nav class="tabs" aria-label="表示切替"><div class="in">
   <a href="#cal">カレンダー</a><a href="#today">今日</a><a href="#holdings">保有</a><a href="#journal">記録</a><a href="#rules">ルール</a>
-</div></nav>
+</div><button type="button" class="xbk" id="pgBack" aria-label="1つ前の画面に戻る">×</button></nav>
 
 <main>
 <style>
@@ -297,7 +303,7 @@ td.r,th.r{text-align:right}
 </style>
 <section data-view="holdings" class="band">
  <div class="bk">
-  <div class="bkt"><span></span><h2>保有一覧</h2><button class="bkadd" id="addBtn" aria-label="銘柄を追加">＋</button></div>
+  <div class="bkt"><button class="bkadd" id="addBtn" aria-label="銘柄を追加">＋</button><h2>保有一覧</h2><span></span></div>
   <div class="bktab" id="hTabs" role="tablist"></div>
   <div id="hWrap"></div>
   <div class="bkf" id="hFilter" hidden></div>
@@ -325,7 +331,7 @@ td.r,th.r{text-align:right}
 </main>
 
 <style>
-.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 56px) 12px 4vh;z-index:20;overflow:auto}
 .ov.on{display:flex}
 .dlg{background:var(--card);border-radius:14px;padding:20px;width:min(560px,100%)}
 .dlg h3{margin:0 0 12px;font-size:20px}
@@ -406,7 +412,24 @@ const views=['cal','today','holdings','journal','rules'];
 const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'cal';
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))};
-addEventListener('hashchange',route);route();
+const PGH=[];let pgSkip=false;
+const curV=()=>views.includes(location.hash.slice(1))?location.hash.slice(1):'cal';
+addEventListener('hashchange',()=>{const v=curV();if(pgSkip)pgSkip=false;else if(PGH[PGH.length-1]!==v)PGH.push(v);route()});
+PGH.push(curV());route();
+/* × ボタン：開いている画面を閉じる → なければ1つ前のページへ */
+const closeTop=()=>{const ovs=[...document.querySelectorAll('.ov.on')];
+  if(ovs.length){const o=ovs[ovs.length-1];if(o.id)o.classList.remove('on');else o.remove();return true}return false};
+const pgBack=()=>{if(closeTop())return;
+  if(PGH.length>1){PGH.pop();const prev=PGH[PGH.length-1];pgSkip=true;location.hash='#'+prev;return}
+  if(curV()!=='cal'){PGH.length=0;PGH.push('cal');pgSkip=true;location.hash='#cal';return}
+  toast('これ以上は戻れません')};
+$('#pgBack').addEventListener('click',pgBack);
+const addX=o=>{const d=o.querySelector('.dlg');if(!d||d.querySelector(':scope>.xdl'))return;
+  const b=document.createElement('button');b.type='button';b.className='xdl';b.setAttribute('aria-label','閉じて戻る');b.textContent='×';
+  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(o.id)o.classList.remove('on');else o.remove()});d.prepend(b)};
+document.querySelectorAll('.ov').forEach(addX);
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1&&n.classList.contains('ov'))addX(n)}))).observe(document.body,{childList:true});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeTop()});
 try{if(localStorage.getItem('okuFold')==='1')$('#fold').open=true}catch(e){}
 const ACC=new Set();try{(JSON.parse(localStorage.getItem('okuAcc')||'[]')||[]).forEach(k=>ACC.add(String(k)))}catch(e){}
 $('#brief').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.acc'))return;d.open?ACC.add(d.dataset.k):ACC.delete(d.dataset.k);try{localStorage.setItem('okuAcc',JSON.stringify([...ACC]))}catch(err){}},true);
@@ -519,7 +542,7 @@ function renderHoldings(){
     const yu=h.yutai?(m?'<small class="dn">優待：信用は対象外</small>':`<small class="up">優待あり</small>`):'<small style="color:var(--bkmu)">優待なし</small>';
     return `<details class="bkd"><summary class="bkr bkdv"><div><div class="nm">${esc(h.name)}${h.yutai?'<span class="yu">優</span>':''}</div><div class="sub">${esc(h.code)} ${m?'<span class="mg">信用</span>':'特定'}</div></div><div class="v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}<small style="color:#cfd3e6">${dps?'1株'+n2(dps)+'円':''}</small></div><div class="v">${dps&&!m?M('約'+Math.round(dps*h.shares).toLocaleString('ja-JP')+'円'):(m&&dps?'調整金':'—')}${yu}</div></summary>${detail(h)}</details>`};
   const head=hTab==='margin'?['銘柄<br>期限','建株数<br>(建単価)','評価損益<br>損益率']:hTab==='div'?['銘柄<br>預り','配当利回り<br>1株配当','年間受取<br>株主優待']:['銘柄<br>預り','保有株数<br>(注文数)','評価額<br>評価損益'];
-  const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。右上の「＋」から登録しましょう。'}</div>`;
+  const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。左上の「＋」から登録しましょう。'}</div>`;
   $('#hWrap').innerHTML=summ+`<div class="bkh">${head.map(x=>`<div>${x}</div>`).join('')}</div>`+body+`<div class="bkfoot">行をタップすると取得単価・配当・優待・ラインが開きます。<span class="yu" style="width:14px;height:14px;font-size:9px">優</span>は株主優待あり。株価は「編集」から入れます。<br><span class="up">プラスは赤</span>・<span class="dn">マイナスは緑</span>で表示しています。</div>`;
 }
 
@@ -782,7 +805,7 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-28-1"></script>
-<script src="oku-cal.js?v=2026-12-28-1"></script>
+<script src="oku-extra.js?v=2026-12-28-2"></script>
+<script src="oku-cal.js?v=2026-12-28-2"></script>
 </body>
 </html>
