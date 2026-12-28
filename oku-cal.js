@@ -75,6 +75,10 @@ section[data-view="cal"] .calnav button{background:transparent!important}
 .cpm button[data-s="-1"][aria-pressed=true]{background:#25a83f;border-color:#25a83f}
 .csheet [data-pane][hidden]{display:none}.cadd{background:#121530;border:1px solid #2a2f52;border-radius:12px;padding:2px 12px 12px;margin-top:12px}
 .cbtn{width:100%;min-height:46px;margin-top:6px}
+.ccan{background:#1b1f3d;color:#fff;border:1px solid #2a2f52}.csheet .ccan[hidden]{display:none}
+.crow{cursor:pointer;border-radius:8px;padding-left:6px!important;padding-right:4px!important}.crow:active{background:#1b1f3d}.crow.on{background:#16224a;box-shadow:inset 0 0 0 1px #1c8cff}
+.cadd.editing{border-color:#1c8cff;box-shadow:0 0 0 1px #1c8cff}
+.crow .chint{color:#6cb6ff;font-size:11px;margin-left:6px}
 .cno{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#2a2f52;color:#fff;font-size:11px;margin-right:6px}
 .cdel{background:none!important;border:0!important;box-shadow:none;color:#9aa0bd!important;font-size:20px;min-height:auto;padding:2px 4px;line-height:1}
 .ctot{border-top:1px solid #2a2f52;margin-top:4px;padding-top:8px}
@@ -140,7 +144,7 @@ const dayItems=r=>{if(Array.isArray(r.items))return r.items.map(x=>({...x}));con
  if(Number(r.pl))a.push({t:'p',v:Number(r.pl),n:''});if(Number(r.tsumi))a.push({t:'t',v:Number(r.tsumi),n:''});return a};
 function openDay(k){
  const d=new Date(k+'T00:00'),c=closedBy()[k]||[],r=dayRec(k),cpl=c.reduce((a,x)=>a+x.pl,0);
- let items=dayItems(r),sgnv=1,tab=(items.length&&items.every(x=>x.t==='t'))?'t':'p';
+ let items=dayItems(r),sgnv=1,ed=-1,tab=(items.length&&items.every(x=>x.t==='t'))?'t':'p';
  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
  box.innerHTML=`<div class="dlg csheet"><h3>${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）</h3>
  <div class="cseg" role="tablist"><button type="button" data-tab="p">利益・損益</button><button type="button" data-tab="t">積立</button></div>
@@ -150,6 +154,7 @@ function openDay(k){
   <div class="cpm" id="cPM"><button type="button" data-s="1">＋ 利益</button><button type="button" data-s="-1">− 損失</button></div>
   <div class="fg"><label class="w">ひとこと（任意）<input id="cN" maxlength="24" placeholder="例：メタプラ利確、NISA"></label></div>
   <button type="button" class="pri cbtn" data-add>＋ この内容を追加</button>
+  <button type="button" class="cbtn ccan" data-cancel hidden>直すのをやめる</button>
  </div>
  <div class="fg" style="margin-top:14px"><label class="w">この日のメモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：決算発表の日"></label></div>
  <div class="acts"><button type="button" data-x>閉じる</button><button class="pri" type="button" data-save>保存</button></div></div>`;
@@ -163,24 +168,29 @@ function openDay(k){
   if(O.save()){O.notify();return true}return false};
  const draw=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   box.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===sgnv));
-  box.querySelector('#cPM').hidden=tab!=='p';box.querySelector('#cAL').textContent=tab==='p'?'損益の金額（円）':'積立の金額（円）';
+  box.querySelector('#cPM').hidden=tab!=='p';box.querySelector('#cAL').textContent=(ed>=0?'直す：':'')+(tab==='p'?'損益の金額（円）':'積立の金額（円）');
+  box.querySelector('[data-add]').textContent=ed>=0?'✓ この内容に直す':'＋ この内容を追加';box.querySelector('[data-cancel]').hidden=ed<0;box.querySelector('.cadd').classList.toggle('editing',ed>=0);
   const mine=items.map((x,i)=>[x,i]).filter(([x])=>x.t===tab);
   let h='';
   if(tab==='p'&&c.length)h+=c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">決済から自動</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join('');
-  h+=mine.map(([x,i],j)=>`<div class="tr"><span><span class="cno">${j+1}</span>${x.n?esc(x.n):'<span class="mute">（ひとことなし）</span>'}</span><span style="display:flex;align-items:center;gap:8px"><b class="num ${tab==='t'?'':x.v>=0?'pos':'neg'}">${tab==='t'?yen(x.v):sgn(x.v)}</b><button type="button" class="cdel" data-del="${i}" aria-label="この行を消す">×</button></span></div>`).join('');
+  h+=mine.map(([x,i],j)=>`<div class="tr crow${i===ed?' on':''}" data-ed="${i}" role="button" tabindex="0"><span><span class="cno">${j+1}</span>${x.n?esc(x.n):'<span class="mute">（ひとことなし）</span>'}</span><span style="display:flex;align-items:center;gap:8px"><b class="num ${tab==='t'?'':x.v>=0?'pos':'neg'}">${tab==='t'?yen(x.v):sgn(x.v)}</b><button type="button" class="cdel" data-del="${i}" aria-label="この行を消す">×</button></span></div>`).join('');
   if(!h)h=`<p class="mute" style="font-size:13px;margin:10px 0 0">まだ${tab==='p'?'損益':'積立'}の記録はありません。下から追加できます。</p>`;
   const tot=tab==='p'?cpl+mine.reduce((a,[x])=>a+x.v,0):mine.reduce((a,[x])=>a+x.v,0);
   if(mine.length+(tab==='p'?c.length:0)>0)h+=`<div class="tr ctot"><span>この日の${tab==='p'?'損益':'積立'}の合計</span><b class="num ${tab==='t'?'':tot>=0?'pos':'neg'}">${tab==='t'?yen(tot):sgn(tot)}</b></div>`;
+  if(mine.length)h+=`<p class="mute" style="font-size:12px;margin:6px 0 0">行を押すと金額やひとことを直せます。×で消せます。</p>`;
   box.querySelector('#cList').innerHTML=h};
  const add=()=>{const v=num(vi);if(!v){toast('金額を入れてください');vi.focus();return false}
-  items.push({t:tab,v:tab==='p'?sgnv*v:v,n:ni.value.trim()});vi.value='';ni.value='';if(persist()){draw();toast('追加しました')}return true};
+  const it={t:tab,v:tab==='p'?sgnv*v:v,n:ni.value.trim()},was=ed>=0;if(was)items[ed]=it;else items.push(it);ed=-1;vi.value='';ni.value='';sgnv=1;if(persist()){draw();toast(was?'直しました':'追加しました')}return true};
+ const cancel=()=>{ed=-1;vi.value='';ni.value='';sgnv=1;draw()};
  draw();
  vi.addEventListener('input',()=>fmt(vi));
  vi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
- box.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;sgnv=1;draw()}
+ box.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;ed=-1;vi.value='';ni.value='';sgnv=1;draw()}
+  if(e.target.closest('[data-cancel]'))cancel();
+  const er=e.target.closest('[data-ed]');if(er&&!e.target.closest('[data-del]')){const i=Number(er.dataset.ed),x=items[i];ed=i;sgnv=x.v<0?-1:1;vi.value=Math.abs(x.v).toLocaleString('ja-JP');ni.value=x.n||'';draw();vi.focus();return}
   const sb=e.target.closest('[data-s]');if(sb){sgnv=Number(sb.dataset.s);draw()}
   if(e.target.closest('[data-add]'))add();
-  const db=e.target.closest('[data-del]');if(db){items.splice(Number(db.dataset.del),1);if(persist())draw()}
+  const db=e.target.closest('[data-del]');if(db){const i=Number(db.dataset.del);items.splice(i,1);if(ed===i){ed=-1;vi.value='';ni.value=''}else if(ed>i)ed--;if(persist())draw()}
   if(e.target.closest('[data-save]')){if(num(vi)&&!add())return;if(persist())box.remove()}
   if(e.target.closest('[data-x]')||e.target===box){if(num(vi))add();else persist();box.remove()}});
 }
