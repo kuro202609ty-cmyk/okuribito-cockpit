@@ -77,6 +77,19 @@ section[data-view="cal"] .calnav button{background:transparent!important}
 section[data-view="cal"] .cwrap{position:relative;overflow:hidden;margin:0 calc(-1*max(5vw,16px));border-bottom:1px solid #2a2f52}
 section[data-view="cal"] .cwrap .cal{margin:0;border-bottom:0;will-change:transform}
 section[data-view="cal"] .cal.cwd{border-bottom:0}
+/* 日付のマスは白背景で損益を見やすく */
+section[data-view="cal"] .cwrap{background:#fff;border-bottom-color:#c9cdd8}
+section[data-view="cal"] .cwrap .cal>div:not(.wd){background:#f2f3f7;border-top-color:#d6d9e2}
+section[data-view="cal"] .cwrap .cal .d{background:#fff;border-top-color:#d6d9e2;border-left-color:#d6d9e2}
+section[data-view="cal"] .cwrap .cal .d .n{color:#1a1d2e}
+section[data-view="cal"] .cwrap .cal .d.sat{background:#eef5ff}section[data-view="cal"] .cwrap .cal .d.sat .n{color:#1764c4}
+section[data-view="cal"] .cwrap .cal .d.sun,section[data-view="cal"] .cwrap .cal .d.hol{background:#fff1f1}
+section[data-view="cal"] .cwrap .cal .d.sun .n,section[data-view="cal"] .cwrap .cal .d.hol .n{color:#d42a2a}
+section[data-view="cal"] .cwrap .cal .d.today{background:#fffbe6;box-shadow:inset 0 0 0 2px #1c8cff;border-top-color:#d6d9e2;border-left-color:#d6d9e2}
+section[data-view="cal"] .cwrap .cal .p{font-weight:800;font-size:12px}
+section[data-view="cal"] .cwrap .pos{color:#d6141b}section[data-view="cal"] .cwrap .neg{color:#0a8f35}
+section[data-view="cal"] .cwrap .cal .t{color:#6a3fc9;font-weight:700}
+section[data-view="cal"] .cwrap .cal .m{background:#fff3c4;color:#5a4a00}
 .cwrap .cghost{position:absolute;top:0;left:0;width:100%;pointer-events:none}`;
 document.head.appendChild(st);
 
