@@ -73,7 +73,13 @@ section[data-view="cal"] .calnav button{background:transparent!important}
 .cpm button{background:#1b1f3d;color:#fff;border:1px solid #2a2f52;border-radius:10px;min-height:44px;font-size:15px}
 .cpm button[data-s="1"][aria-pressed=true]{background:#ff4b4b;border-color:#ff4b4b}
 .cpm button[data-s="-1"][aria-pressed=true]{background:#25a83f;border-color:#25a83f}
-.csheet [data-pane][hidden]{display:none}
+.csheet [data-pane][hidden]{display:none}.cadd{background:#121530;border:1px solid #2a2f52;border-radius:12px;padding:2px 12px 12px;margin-top:12px}
+.cbtn{width:100%;min-height:46px;margin-top:6px}
+.cno{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#2a2f52;color:#fff;font-size:11px;margin-right:6px}
+.cdel{background:none!important;border:0!important;box-shadow:none;color:#9aa0bd!important;font-size:20px;min-height:auto;padding:2px 4px;line-height:1}
+.ctot{border-top:1px solid #2a2f52;margin-top:4px;padding-top:8px}
+.csheet #cPM[hidden]{display:none}
+
 section[data-view="cal"] .cwrap{position:relative;overflow:hidden;margin:0 calc(-1*max(5vw,16px));border-bottom:1px solid #2a2f52}
 section[data-view="cal"] .cwrap .cal{margin:0;border-bottom:0;will-change:transform}
 section[data-view="cal"] .cal.cwd{border-bottom:0}
@@ -128,40 +134,55 @@ function render(){
  <div><span>${y}年の確定利益</span><b class="num ${yp>=0?'pos':'neg'}">${sgn(yp)}</b></div>
  <div><span>${y}年の積立</span><b class="num">${yen(yt)}</b></div>`;
 }
+const toast=m=>{const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2200)};
+/* 1日の記録：損益と積立を1件ずつ足していく（合計は pl / tsumi に入れておく） */
+const dayItems=r=>{if(Array.isArray(r.items))return r.items.map(x=>({...x}));const a=[];
+ if(Number(r.pl))a.push({t:'p',v:Number(r.pl),n:''});if(Number(r.tsumi))a.push({t:'t',v:Number(r.tsumi),n:''});return a};
 function openDay(k){
  const d=new Date(k+'T00:00'),c=closedBy()[k]||[],r=dayRec(k),cpl=c.reduce((a,x)=>a+x.pl,0);
- const m0=Number(r.pl)||0;let sgnv=m0<0?-1:1,tab=(r.tsumi&&!m0)?'t':'p';
+ let items=dayItems(r),sgnv=1,tab=(items.length&&items.every(x=>x.t==='t'))?'t':'p';
  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
- box.innerHTML=`<form class="dlg csheet"><h3>${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）</h3>
+ box.innerHTML=`<div class="dlg csheet"><h3>${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）</h3>
  <div class="cseg" role="tablist"><button type="button" data-tab="p">利益・損益</button><button type="button" data-tab="t">積立</button></div>
- <div data-pane="p">
-  ${c.length?`<div class="mute" style="font-size:13px;font-weight:700;margin-top:10px">決済の記録から（自動）</div>`+c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">${esc(x.h.code)}</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join(''):''}
-  <div class="fg" style="margin-top:12px"><label class="w">${c.length?'ほかの損益（手入力・円）':'この日の損益（円）'}<input id="cP" type="text" inputmode="numeric" value="${m0?Math.abs(m0).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
-  <div class="cpm"><button type="button" data-s="1">＋ 利益</button><button type="button" data-s="-1">− 損失</button></div>
-  <div class="tr"><span>この日の合計</span><b class="num" id="cPT"></b></div>
+ <div id="cList"></div>
+ <div class="cadd">
+  <div class="fg" style="margin-top:10px"><label class="w"><span id="cAL">金額（円）</span><input id="cV" type="text" inputmode="numeric" placeholder="0"></label></div>
+  <div class="cpm" id="cPM"><button type="button" data-s="1">＋ 利益</button><button type="button" data-s="-1">− 損失</button></div>
+  <div class="fg"><label class="w">ひとこと（任意）<input id="cN" maxlength="24" placeholder="例：メタプラ利確、NISA"></label></div>
+  <button type="button" class="pri cbtn" data-add>＋ この内容を追加</button>
  </div>
- <div data-pane="t">
-  <div class="fg" style="margin-top:12px"><label class="w">積立（円）<input id="cT" type="text" inputmode="numeric" value="${r.tsumi?Number(r.tsumi).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
- </div>
- <div class="fg" style="margin-top:12px"><label class="w">メモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：NISA積立、利確メモ"></label></div>
- <div class="acts"><button type="button" data-x>やめる</button><button class="pri" type="submit">保存</button></div></form>`;
+ <div class="fg" style="margin-top:14px"><label class="w">この日のメモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：決算発表の日"></label></div>
+ <div class="acts"><button type="button" data-x>閉じる</button><button class="pri" type="button" data-save>保存</button></div></div>`;
  document.body.appendChild(box);
- const ti=box.querySelector('#cT'),pi=box.querySelector('#cP');
+ const vi=box.querySelector('#cV'),ni=box.querySelector('#cN');
  const num=el=>+el.value.replace(/,/g,'')||0;
  const fmt=el=>{const v=el.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,10);el.value=v?(+v).toLocaleString('ja-JP'):''};
- const upd=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  box.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab);
+ const persist=()=>{const s=O.S();s.days=s.days||{};const m=box.querySelector('#cM').value.trim();
+  const pl=items.filter(x=>x.t==='p').reduce((a,x)=>a+x.v,0),ts=items.filter(x=>x.t==='t').reduce((a,x)=>a+x.v,0);
+  if(items.length||m){const o={tsumi:ts,memo:m,items};if(pl)o.pl=pl;s.days[k]=o}else delete s.days[k];
+  if(O.save()){O.notify();return true}return false};
+ const draw=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   box.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===sgnv));
-  const tot=cpl+sgnv*num(pi),o=box.querySelector('#cPT');o.textContent=sgn(tot);o.className='num '+(tot>=0?'pos':'neg')};
- upd();
- ti.addEventListener('input',()=>fmt(ti));pi.addEventListener('input',()=>{fmt(pi);upd()});
- box.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;upd()}
-  const sb=e.target.closest('[data-s]');if(sb){sgnv=Number(sb.dataset.s);upd()}
-  if(e.target.closest('[data-x]')||e.target===box)box.remove()});
- box.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const s=O.S();s.days=s.days||{};
-  const t=num(ti),p=sgnv*num(pi),m=box.querySelector('#cM').value.trim();
-  if(t||p||m){const o={tsumi:t,memo:m};if(p)o.pl=p;s.days[k]=o}else delete s.days[k];
-  if(O.save()){O.notify();box.remove()}});
+  box.querySelector('#cPM').hidden=tab!=='p';box.querySelector('#cAL').textContent=tab==='p'?'損益の金額（円）':'積立の金額（円）';
+  const mine=items.map((x,i)=>[x,i]).filter(([x])=>x.t===tab);
+  let h='';
+  if(tab==='p'&&c.length)h+=c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">決済から自動</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join('');
+  h+=mine.map(([x,i],j)=>`<div class="tr"><span><span class="cno">${j+1}</span>${x.n?esc(x.n):'<span class="mute">（ひとことなし）</span>'}</span><span style="display:flex;align-items:center;gap:8px"><b class="num ${tab==='t'?'':x.v>=0?'pos':'neg'}">${tab==='t'?yen(x.v):sgn(x.v)}</b><button type="button" class="cdel" data-del="${i}" aria-label="この行を消す">×</button></span></div>`).join('');
+  if(!h)h=`<p class="mute" style="font-size:13px;margin:10px 0 0">まだ${tab==='p'?'損益':'積立'}の記録はありません。下から追加できます。</p>`;
+  const tot=tab==='p'?cpl+mine.reduce((a,[x])=>a+x.v,0):mine.reduce((a,[x])=>a+x.v,0);
+  if(mine.length+(tab==='p'?c.length:0)>0)h+=`<div class="tr ctot"><span>この日の${tab==='p'?'損益':'積立'}の合計</span><b class="num ${tab==='t'?'':tot>=0?'pos':'neg'}">${tab==='t'?yen(tot):sgn(tot)}</b></div>`;
+  box.querySelector('#cList').innerHTML=h};
+ const add=()=>{const v=num(vi);if(!v){toast('金額を入れてください');vi.focus();return false}
+  items.push({t:tab,v:tab==='p'?sgnv*v:v,n:ni.value.trim()});vi.value='';ni.value='';if(persist()){draw();toast('追加しました')}return true};
+ draw();
+ vi.addEventListener('input',()=>fmt(vi));
+ vi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+ box.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;sgnv=1;draw()}
+  const sb=e.target.closest('[data-s]');if(sb){sgnv=Number(sb.dataset.s);draw()}
+  if(e.target.closest('[data-add]'))add();
+  const db=e.target.closest('[data-del]');if(db){items.splice(Number(db.dataset.del),1);if(persist())draw()}
+  if(e.target.closest('[data-save]')){if(num(vi)&&!add())return;if(persist())box.remove()}
+  if(e.target.closest('[data-x]')||e.target===box){if(num(vi))add();else persist();box.remove()}});
 }
 $('#cGrid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b)openDay(b.dataset.k)});
 const mv=n=>{view.setMonth(view.getMonth()+n);render()};
