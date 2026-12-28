@@ -106,7 +106,6 @@ function openDay(k){
  <div class="mute" style="font-size:13px;font-weight:700">確定した利益</div>
  ${c.length?c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">${esc(x.h.code)}</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join('')+`<div class="tr"><span>合計</span><b class="num ${pl>=0?'pos':'neg'}">${sgn(pl)}</b></div>`:'<p class="mute" style="margin:6px 0 10px;font-size:14px">この日に決済した取引はありません。決済は「保有」タブの「決済」から記録できます。</p>'}
  <div class="fg" style="margin-top:12px"><label class="w">積立（円）<input id="cT" type="text" inputmode="numeric" value="${r.tsumi?Number(r.tsumi).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
- <div class="chips2">${[10000,30000,50000,100000].map(v=>`<button type="button" data-v="${v}">${v/10000}万円</button>`).join('')}</div>
  <div class="fg" style="margin-top:12px"><label class="w">メモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：NISA積立、つみたて投資枠"></label></div>
  <div class="acts"><button type="button" data-x>やめる</button><button class="pri" type="submit">保存</button></div></form>`;
  document.body.appendChild(box);
