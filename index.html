@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-28-10"></script>
+<script src="oku-shim.js?v=2026-12-28-11"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -300,6 +300,33 @@ td.r,th.r{text-align:right}
 .bkx .go{color:#6cb6ff}
 .bkpw{padding:4px 14px 18px;background:var(--bkbg)}
 .bkpaste{width:100%;background:var(--bkac);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:600;padding:12px;min-height:46px;box-shadow:none}
+section[data-view="journal"],section[data-view="holdings"]{background:#000;min-height:calc(100dvh - 54px);max-width:none}
+.jyr{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--bkbg);padding:10px 0 2px}
+.jyr b{font-size:16px;font-weight:500;min-width:110px;text-align:center}
+.jyr button{background:none;border:0;box-shadow:none;color:#cfd3e6;font-size:14px;padding:6px 10px;min-height:auto}
+.jmh,.jmr{display:grid;grid-template-columns:52px minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)}
+.jmr{width:100%;background:var(--bkrow);border:0;border-bottom:1px solid var(--bkln);border-radius:0;box-shadow:none;color:#fff;padding:0;min-height:46px;font:inherit;text-align:right;align-items:center}
+.jmr>span{padding:10px 8px;border-left:1px solid var(--bkln);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.jmr>span:first-child{border-left:0;text-align:center}
+.jmr.em{color:#5f6587}.jmr.em .jmn{color:#9aa0bd}
+.jmr.jtot{background:var(--bkhd);font-weight:600}
+.jmr:active:not(.jtot){background:#141833}
+.jlh,.jlr{display:grid;grid-template-columns:60px minmax(0,1fr) 104px}
+.jlr{width:100%;background:var(--bkrow);border:0;border-bottom:1px solid var(--bkln);border-radius:0;box-shadow:none;color:#fff;padding:0;min-height:50px;font:inherit;text-align:left;align-items:center}
+.jlr>span{padding:9px 8px;border-left:1px solid var(--bkln);min-width:0;font-size:14px}
+.jlr>span:first-child{border-left:0;text-align:center;font-variant-numeric:tabular-nums}
+.jlr>span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.jlr small{display:block;font-size:12px;color:var(--bkmu)}
+.jlr .jld small.dn2{color:#ff7a7a}.jlr .jld small.sa{color:#6cb6ff}
+.jlr .jln{overflow-wrap:anywhere;line-height:1.4}
+.jlr:active{background:#141833}
+.jtag{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:4px;margin-right:6px;vertical-align:1px;color:#fff}
+.jtag.p{background:#7a2330}.jtag.t{background:#4b2f8f}.jtag.c{background:#1f5f9e}
+.jsh,.jsr{display:grid;grid-template-columns:minmax(0,1fr) 84px 118px}
+.jsr{background:var(--bkrow);border-bottom:1px solid var(--bkln);align-items:center}
+.jsr>span{padding:10px 8px;border-left:1px solid var(--bkln);font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.jsr>span:first-child{border-left:0;text-align:left;padding-left:12px}
+.jsr small{display:block;font-size:12px;color:var(--bkmu)}.jsr small.up{color:var(--bkup)}.jsr small.dn{color:var(--bkdn)}
 .bkn{padding:22px 16px;text-align:center;color:var(--bkmu);font-size:14px;background:var(--bkbg)}
 .bkfoot{padding:10px 14px 16px;color:var(--bkmu);font-size:12px;background:var(--bkbg);line-height:1.5}
 .bkdv>div:nth-child(2),.bkdv>div:nth-child(3){text-align:right}
@@ -316,10 +343,11 @@ td.r,th.r{text-align:right}
 </section>
 
 <section data-view="journal" class="band">
-  <h2>売買記録と戦略別の成績</h2>
-  <p class="mute" style="margin:0">決済した取引から勝率と平均損益を出します。成績の悪い戦略は配分を減らす目安に。</p>
-  <div class="grid2" id="stats"></div>
-  <div id="jWrap" style="margin-top:14px"></div>
+ <div class="bk">
+  <div class="bkt"><span></span><h2>記録</h2><span></span></div>
+  <div class="bktab" id="jTabs" role="tablist"></div>
+  <div id="jWrap"></div>
+ </div>
 </section>
 
 <section data-view="rules" class="band">
@@ -566,13 +594,63 @@ async function hPaste(){let txt='';try{txt=await navigator.clipboard.readText()}
   document.body.appendChild(box);const ta=box.querySelector('textarea');
   box.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===box)box.remove();
     if(ev.target.closest('[data-ok]')){const d=hParse(ta.value);if(!d)return toast('コードが読み取れません。全部コピーできているか確かめてください');box.remove();hGo(d)}})}
+let jTab='month',jY=new Date().getFullYear(),jM=new Date().getMonth();
+/* カレンダーの損益・積立と、決済した取引をひとつの一覧にする */
+function jEntries(){const O=window.__oku,D=(O&&O.S().days)||{},out=[];
+  for(const [k,r] of Object.entries(D)){if(!r)continue;
+    const it=Array.isArray(r.items)?r.items:[...(Number(r.pl)?[{t:'p',v:Number(r.pl),n:''}]:[]),...(Number(r.tsumi)?[{t:'t',v:Number(r.tsumi),n:''}]:[])];
+    it.forEach(x=>out.push({d:k,t:x.t,v:Number(x.v)||0,n:x.n||'',memo:r.memo||''}))}
+  for(const h of closed()){if(!h.closed)continue;const v=(Number(h.exitPrice)-Number(h.cost))*Number(h.shares||0);if(Number.isFinite(v))out.push({d:h.closed,t:'c',v,n:h.name+(h.code?' '+h.code:''),st:h.strategy})}
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
 function renderJournal(){
-  const c=closed();
-  $('#stats').innerHTML=Object.entries(ST).map(([k,s])=>{const x=c.filter(h=>h.strategy===k),pl=x.map(h=>(h.exitPrice-h.cost)*h.shares),rr=x.map(h=>h.exitPrice/h.cost-1),w=pl.filter(v=>v>0).length;
-    return `<div class="card"><h3><span class="dot" style="background:${s.c}"></span>${s.n}</h3>${x.length?`<div class="sub" style="margin:0"><span>取引 <b class="num">${x.length}</b></span><span>勝率 <b class="num">${(w/x.length*100).toFixed(0)}%</b></span><span>平均 <b class="num ${rr.reduce((a,b)=>a+b,0)>=0?'pos':'neg'}">${pct(rr.reduce((a,b)=>a+b,0)/x.length)}</b></span><span>実現損益 <b class="num">${sgn(pl.reduce((a,b)=>a+b,0))}</b></span></div>`:'<span class="mute">まだ決済した取引はありません。</span>'}</div>`}).join('');
-  $('#jWrap').innerHTML=c.length?`<table class="stack"><thead><tr><th>決済日</th><th>銘柄</th><th>戦略</th><th class="r">損益</th><th>振り返り</th></tr></thead><tbody>${c.map(h=>{const pl=(h.exitPrice-h.cost)*h.shares;
-    return `<tr><td class="num">${esc(h.closed)}</td><td><b>${esc(h.name)}</b> <span class="mute">${esc(h.code)}</span></td><td>${(ST[h.strategy]||ST.value).n}</td><td class="r num ${pl>=0?'pos':'neg'}">${sgn(pl)}<div style="font-size:13px">${pct(h.exitPrice/h.cost-1)}</div></td><td>${esc(h.note||'')}</td></tr>`}).join('')}</tbody></table>`:'';
+  const tabs=[['month','月別まとめ'],['list','明細'],['st','戦略別']];
+  $('#jTabs').innerHTML=tabs.map(([k,n])=>`<button role="tab" data-jt="${k}" aria-selected="${jTab===k}">${n}</button>`).join('');
+  const E=jEntries(),cls=v=>v>0?'up':v<0?'dn':'',sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString('ja-JP')+'円',yn=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+  const isPL=x=>x.t==='p'||x.t==='c';
+  const yE=E.filter(x=>x.d.startsWith(jY+'-'));
+  const sumPL=a=>a.filter(isPL).reduce((s,x)=>s+x.v,0),sumT=a=>a.filter(x=>x.t==='t').reduce((s,x)=>s+x.v,0);
+  const dayPL={};yE.filter(isPL).forEach(x=>dayPL[x.d]=(dayPL[x.d]||0)+x.v);
+  const wd=Object.values(dayPL).filter(v=>v>0).length,ld=Object.values(dayPL).filter(v=>v<0).length;
+  const allT=sumT(E);
+  let h='';
+  if(jTab==='month'){
+    const yP=sumPL(yE),yT=sumT(yE);
+    h+=`<div class="jyr"><button data-jy="-1" aria-label="前の年">◀</button><b>${jY}年</b><button data-jy="1" aria-label="次の年">▶</button></div>`;
+    h+=`<div class="bks"><div class="l"><span>年間の損益</span><b class="${cls(yP)}">${sg(yP)}</b><span>年間の積立</span><b>${yn(yT)}</b><span>勝ち日／負け日</span><b>${wd}日／${ld}日</b></div><div class="r"><small>積立の累計</small><b style="font-weight:500">${yn(allT)}</b></div></div>`;
+    h+=`<div class="bkh jmh"><div>月</div><div>損益</div><div>積立</div><div>損益＋積立</div></div>`;
+    let cP=0,cT=0;
+    for(let m=0;m<12;m++){const key=`${jY}-${String(m+1).padStart(2,'0')}`,mE=yE.filter(x=>x.d.startsWith(key)),p=sumPL(mE),tt=sumT(mE);cP+=p;cT+=tt;
+      const has=mE.length;
+      h+=`<button type="button" class="jmr${has?'':' em'}" data-jm="${m}"><span class="jmn">${m+1}月</span><span class="${has?cls(p):''}">${has&&mE.some(isPL)?sg(p):'—'}</span><span>${tt?yn(tt):'—'}</span><span class="${has?cls(p+tt):''}">${has?sg(p+tt):'—'}</span></button>`}
+    h+=`<div class="jmr jtot"><span class="jmn">合計</span><span class="${cls(cP)}">${sg(cP)}</span><span>${yn(cT)}</span><span class="${cls(cP+cT)}">${sg(cP+cT)}</span></div>`;
+    h+=`<div class="bkfoot">月の行を押すと、その月の明細が開きます。損益はカレンダーで入れた分と、保有タブで決済した取引の分を合わせた数字です。</div>`;
+  }else if(jTab==='list'){
+    const key=`${jY}-${String(jM+1).padStart(2,'0')}`,mE=E.filter(x=>x.d.startsWith(key)),p=sumPL(mE),tt=sumT(mE);
+    h+=`<div class="jyr"><button data-jmm="-1" aria-label="前の月">◀</button><b>${jY}年${jM+1}月</b><button data-jmm="1" aria-label="次の月">▶</button></div>`;
+    h+=`<div class="bks"><div class="l"><span>この月の損益</span><b class="${cls(p)}">${sg(p)}</b><span>この月の積立</span><b>${yn(tt)}</b></div><div class="r"><small>明細数 ${mE.length}</small></div></div>`;
+    h+=`<div class="bkh jlh"><div>日付</div><div>内容</div><div>金額</div></div>`;
+    h+=mE.length?mE.map(x=>{const d=new Date(x.d+'T00:00'),wk='日月火水木金土'[d.getDay()];
+      const tag=x.t==='t'?'<span class="jtag t">積立</span>':x.t==='c'?'<span class="jtag c">決済</span>':'<span class="jtag p">損益</span>';
+      return `<button type="button" class="jlr" data-jd="${esc(x.d)}"><span class="jld">${d.getMonth()+1}/${d.getDate()}<small class="${d.getDay()===0?'dn2':d.getDay()===6?'sa':''}">(${wk})</small></span><span class="jln">${tag}${x.n?esc(x.n):'<span style="color:var(--bkmu)">（ひとことなし）</span>'}</span><span class="${x.t==='t'?'':cls(x.v)}">${x.t==='t'?yn(x.v):sg(x.v)}</span></button>`}).join('')
+      :`<div class="bkn">この月の記録はまだありません。カレンダーの日付を押して入れられます。</div>`;
+    h+=`<div class="bkfoot">行を押すと、カレンダーのその日の画面が開いて直せます。「決済」は保有タブで決済した取引です。</div>`;
+  }else{
+    const c=closed();
+    h+=`<div class="bkh jsh"><div>戦略</div><div>取引数<br>勝率</div><div>実現損益<br>平均</div></div>`;
+    h+=Object.entries(ST).map(([k,s])=>{const x=c.filter(h=>h.strategy===k),pl=x.map(h=>(h.exitPrice-h.cost)*h.shares),rr=x.map(h=>h.exitPrice/h.cost-1),w=pl.filter(v=>v>0).length,sp=pl.reduce((a,b)=>a+b,0),av=x.length?rr.reduce((a,b)=>a+b,0)/x.length:0;
+      return `<div class="jsr"><span><span class="dot" style="background:${s.c};display:inline-block;margin-right:6px;box-shadow:0 0 0 1.5px #cfd3e6"></span>${s.n}</span><span>${x.length}回<small>${x.length?(w/x.length*100).toFixed(0)+'%':'—'}</small></span><span class="${cls(sp)}">${x.length?sg(sp):'—'}<small class="${cls(av)}">${x.length?(av>0?'+':'')+(av*100).toFixed(1)+'%':''}</small></span></div>`}).join('');
+    h+=c.length?`<div class="bkh jlh" style="margin-top:12px"><div>決済日</div><div>銘柄・振り返り</div><div>損益</div></div>`+c.map(x=>{const pl=(x.exitPrice-x.cost)*x.shares;return `<div class="jlr"><span class="jld">${esc(String(x.closed).slice(5).replace('-','/'))}</span><span class="jln"><b style="font-weight:500">${esc(x.name)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</span><span class="${cls(pl)}">${sg(pl)}<small>${(x.exitPrice/x.cost-1>0?'+':'')+((x.exitPrice/x.cost-1)*100).toFixed(1)}%</small></span></div>`}).join(''):`<div class="bkn">まだ決済した取引はありません。保有タブの「決済」から記録すると、ここに戦略ごとの勝率が出ます。</div>`;
+  }
+  $('#jWrap').innerHTML=h;
 }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jt],[data-jy],[data-jm],[data-jmm],[data-jd]');if(!b||!b.closest('section[data-view="journal"]'))return;
+  if(b.dataset.jt){jTab=b.dataset.jt}
+  else if(b.dataset.jy){jY+=Number(b.dataset.jy)}
+  else if(b.dataset.jm!==undefined){jM=Number(b.dataset.jm);jTab='list'}
+  else if(b.dataset.jmm){jM+=Number(b.dataset.jmm);if(jM<0){jM=11;jY--}if(jM>11){jM=0;jY++}}
+  else if(b.dataset.jd){if(window.okuOpenDay)window.okuOpenDay(b.dataset.jd);return}
+  renderJournal()});
+setTimeout(()=>{try{window.__oku&&window.__oku.on&&window.__oku.on(renderJournal)}catch(_){}},0);
 
 /* ---------- brief ---------- */
 const link=s=>/^https:\/\//.test(s?.url||'')?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title||s.url)}</a>`:esc(s?.title||'');
@@ -827,8 +905,8 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-28-10"></script>
-<script src="oku-cal.js?v=2026-12-28-10"></script>
-<script src="oku-swipe.js?v=2026-12-28-10"></script>
+<script src="oku-extra.js?v=2026-12-28-11"></script>
+<script src="oku-cal.js?v=2026-12-28-11"></script>
+<script src="oku-swipe.js?v=2026-12-28-11"></script>
 </body>
 </html>

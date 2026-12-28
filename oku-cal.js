@@ -215,5 +215,6 @@ $('#cPrev').addEventListener('click',()=>mv(-1));$('#cNext').addEventListener('c
   setTimeout(()=>{const n=gd;reset();if(go){view.setMonth(view.getMonth()+n)}render();busy=false},250)};
  g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
  g.addEventListener('click',e=>{if(sw){sw=false;e.stopImmediatePropagation()}},true)}
+window.okuOpenDay=openDay;
 O.on(render);render();
 })();
