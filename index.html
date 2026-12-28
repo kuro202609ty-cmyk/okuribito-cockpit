@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-24-1"></script>
+<script src="oku-shim.js?v=2026-12-28-1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -247,12 +247,61 @@ td.r,th.r{text-align:right}
 .flag{font-size:12px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--red);color:#fff;white-space:nowrap}
 .flag.ok{background:var(--up)}
 .rowbtn{min-height:36px;font-size:14px;padding:0 10px}
+
+/* 保有一覧：証券アプリ風 */
+.bk{--bkbg:#000;--bkrow:#0a0c1c;--bkbar:#121530;--bkhd:#1b1f3d;--bkln:#2a2f52;--bkmu:#9aa0bd;--bkup:#ff4b4b;--bkdn:#25c346;--bkac:#1c8cff;background:var(--bkbg);color:#fff;margin:-8px calc(-1*max(5vw,16px)) 0;border-radius:0;overflow:hidden;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+.bkt{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;background:var(--bkbar);padding:10px 6px 6px}
+.bkt h2{margin:0;text-align:center;font-size:21px;font-weight:500;letter-spacing:.06em;color:#fff}
+.bkadd{background:none;border:0;color:#cfd3e6;font-size:28px;line-height:1;padding:4px;min-height:auto;box-shadow:none}
+.bktab{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bkbar);border-bottom:1px solid var(--bkln)}
+.bktab button{background:none;border:0;border-radius:0;box-shadow:none;color:var(--bkmu);font-size:15px;font-weight:500;padding:10px 0 9px;border-bottom:3px solid transparent;min-height:auto}
+.bktab button[aria-selected=true]{color:#fff;border-bottom-color:var(--bkac)}
+.bks{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 14px;background:var(--bkbg);border-bottom:1px solid var(--bkln)}
+.bks .l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 10px;align-items:center;font-size:15px}
+.bks .l>span{color:var(--bkmu);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.bks .l>b{text-align:right;font-size:18px;font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bkeye{background:none;border:0;box-shadow:none;color:var(--bkmu);padding:0 2px;min-height:auto;font-size:15px;line-height:1}
+.bks .r{display:flex;flex-direction:column;align-items:center;gap:6px}
+.bksort{background:var(--bkhd);color:#fff;border:0;border-radius:8px;box-shadow:none;font-size:14px;padding:9px 12px;min-height:auto;white-space:nowrap}
+.bks .r small{color:var(--bkmu);font-size:12px}
+.bkf[hidden]{display:none}
+.bkf{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;background:var(--bkrow);border-bottom:1px solid var(--bkln)}
+.bkf button{background:var(--bkhd);color:#cfd3e6;border:1px solid var(--bkln);border-radius:14px;box-shadow:none;font-size:13px;padding:5px 12px;min-height:auto}
+.bkf button[aria-pressed=true]{background:var(--bkac);border-color:var(--bkac);color:#fff}
+.bkh,.bkr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1.2fr)}
+.bkh{background:var(--bkhd);color:#e6e8f2;font-size:13px;text-align:center;line-height:1.45}
+.bkh>div{padding:7px 4px;border-left:1px solid var(--bkln)}.bkh>div:first-child{border-left:0}
+.bkd{border-bottom:1px solid var(--bkln);background:var(--bkrow)}
+.bkd>summary{list-style:none;cursor:pointer}.bkd>summary::-webkit-details-marker{display:none}
+.bkd[open]>summary{background:#141833}
+.bkr>div{padding:10px 8px;border-left:1px solid var(--bkln);font-variant-numeric:tabular-nums;min-width:0}
+.bkr>div:first-child{border-left:0;padding-left:12px}
+.bkr .nm{font-size:16px;line-height:1.3;color:#fff;display:flex;align-items:center;flex-wrap:wrap;gap:2px;overflow-wrap:anywhere}
+.bkr .sub{font-size:12px;color:#cfd3e6;margin-top:2px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bkr .v{text-align:right;font-size:15px;line-height:1.5;white-space:nowrap}
+.bkr .v small{display:block;font-size:12.5px;white-space:normal}
+.bk .up{color:var(--bkup)}.bk .dn{color:var(--bkdn)}
+.bk .mg{background:#2b3fa8;font-size:10px}
+.bk .flag{font-size:10px;padding:1px 5px}
+.bkx{padding:10px 14px 14px;background:#0e1126;border-top:1px dashed var(--bkln);font-size:14px;line-height:1.55;color:#e6e8f2}
+.bkx .hk span{color:var(--bkmu)}.bkx .hk b{font-weight:500}
+.bkx .yt{background:#2a1416;border-radius:8px;padding:8px 10px}
+.bkx .pos{color:#5fd47a}.bkx .neg{color:#ff7a7a}
+.bkx .rowbtn{background:var(--bkhd);color:#fff;border:1px solid var(--bkln);box-shadow:none}
+.bkx .go{color:#6cb6ff}
+.bkn{padding:22px 16px;text-align:center;color:var(--bkmu);font-size:14px;background:var(--bkbg)}
+.bkfoot{padding:10px 14px 16px;color:var(--bkmu);font-size:12px;background:var(--bkbg);line-height:1.5}
+.bkdv>div:nth-child(2),.bkdv>div:nth-child(3){text-align:right}
+.bk .yu{width:17px;height:17px;font-size:10px}
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td.r{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 </style>
 <section data-view="holdings" class="band">
-  <div class="bar"><div><h2>保有銘柄</h2><p class="mute" style="margin:0">株価は「編集」から入力します。</p></div><button class="pri" id="addBtn">＋ 銘柄を追加</button></div>
-  <div class="chips" id="hFilter"></div>
+ <div class="bk">
+  <div class="bkt"><span></span><h2>保有一覧</h2><button class="bkadd" id="addBtn" aria-label="銘柄を追加">＋</button></div>
+  <div class="bktab" id="hTabs" role="tablist"></div>
   <div id="hWrap"></div>
+  <div class="bkf" id="hFilter" hidden></div>
+ </div>
 </section>
 
 <section data-view="journal" class="band">
@@ -349,7 +398,7 @@ const pct=n=>Number.isFinite(n)?(n>=0?'+':'−')+Math.abs(n*100).toFixed(1)+'%':
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ST={value:{n:'割安投資',c:'var(--v)',t:.5},theme:{n:'テーマ投資',c:'var(--t)',t:.3},swing:{n:'スイング',c:'var(--s)',t:.2}};
 const GOAL=1e8;
-let H=[],B=[],cash=null,cashVer=null,db=null,editId=null,closeId=null,hf='all',bSel=null;
+let H=[],B=[],cash=null,cashVer=null,db=null,editId=null,closeId=null,hf='all',bSel=null,hTab='cash',hEye=(()=>{try{return localStorage.getItem('okuHEye')!=='0'}catch(_){return true}})(),hSortOpen=false;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2600)};
 
 /* ---------- routing ---------- */
@@ -434,27 +483,44 @@ function renderTop(){
 }
 
 function renderHoldings(){
+  const n2=v=>Number(v||0).toLocaleString('ja-JP',{maximumFractionDigits:2});
+  const M=v=>hEye?v:'＊＊＊＊';
+  const cls=v=>v>0?'up':v<0?'dn':'';
+  const sg=v=>(v>0?'+':'')+Math.round(v).toLocaleString('ja-JP')+'円';
+  const all=open(),cashL=all.filter(h=>!isM(h)),mgL=all.filter(isM);
+  const tabs=[['cash','保有証券'],['margin','信用建玉'],['div','配当・優待']];
+  $('#hTabs').innerHTML=tabs.map(([k,n])=>`<button role="tab" data-ht="${k}" aria-selected="${hTab===k}">${n}</button>`).join('');
+  $('#hFilter').hidden=!hSortOpen;
   $('#hFilter').innerHTML=[['all','すべて'],...Object.entries(ST).map(([k,s])=>[k,s.n])].map(([k,n])=>`<button data-f="${k}" aria-pressed="${hf===k}">${n}</button>`).join('');
-  const o=open().filter(h=>hf==='all'||h.strategy===hf);
-  if(!o.length){$('#hWrap').innerHTML=`<div class="empty">${db?'まだ保有銘柄がありません。「＋ 銘柄を追加」から登録しましょう。':'データを読み込み中…'}</div>`;return}
-  const n2=v=>Number(v||0).toLocaleString('ja-JP');
-  const row=h=>{const p=px(h),pl=(p-h.cost)*h.shares,r=h.cost?p/h.cost-1:0,s=ST[h.strategy]||ST.value,m=isM(h),dps=Number(h.dps)||0,yl=p>0&&dps>0?dps/p*100:0;
-    const f=h.stop&&Number(h.price)>0&&h.price<=h.stop?'<span class="flag">損切り</span>':h.target&&Number(h.price)>0&&h.price>=h.target?'<span class="flag ok">利確</span>':'';
+  if(!db){$('#hWrap').innerHTML='<div class="bkn">データを読み込み中…</div>';return}
+  const base=(hTab==='margin'?mgL:hTab==='div'?cashL.concat(mgL):cashL).filter(h=>hf==='all'||h.strategy===hf);
+  const pl=list=>list.reduce((a,h)=>a+(px(h)-h.cost)*h.shares,0),cb=list=>list.reduce((a,h)=>a+h.cost*h.shares,0);
+  const P=pl(base),C=cb(base),R=C?P/C*100:0;
+  const dvT=base.filter(h=>!isM(h)).reduce((a,h)=>a+(Number(h.dps)||0)*h.shares,0);
+  const summ=hTab==='div'
+   ?`<div class="bks"><div class="l"><span>年間配当（見込み）</span><b class="up">${M('約'+Math.round(dvT).toLocaleString('ja-JP')+'円')}</b><span>優待のある銘柄</span><b>${base.filter(h=>h.yutai).length}銘柄</b></div><div class="r"><button class="bksort" data-hs="1">表示・並替</button><small>明細数 ${base.length}</small></div></div>`
+   :`<div class="bks"><div class="l"><span>評価損益合計 <button class="bkeye" data-heye="1" aria-label="金額を${hEye?'隠す':'表示'}">${hEye?'👁':'🙈'}</button></span><b class="${cls(P)}">${M(sg(P))}</b><span>評価損益率</span><b class="${cls(P)}">${(R>0?'+':'')+R.toFixed(2)}%</b></div><div class="r"><button class="bksort" data-hs="1">表示・並替</button><small>明細数 ${base.length}</small></div></div>`;
+  const detail=h=>{const p=px(h),m=isM(h),dps=Number(h.dps)||0,yl=p>0&&dps>0?dps/p*100:0,s=ST[h.strategy]||ST.value;
     const ymin=Number(h.yutaiMin)||0,elig=h.yutai?(m?'<span class="neg">信用買いでは優待はもらえません（現物で持つ必要があります）</span>':ymin?(h.shares>=ymin?`<span class="pos">✓ 対象の株数です（${n2(ymin)}株以上）</span>`:`<span class="neg">あと${n2(ymin-h.shares)}株で対象（${n2(ymin)}株以上）</span>`):''):'';
-    return `<details class="ptd"><summary class="ptr hlr"><div class="c n"><span class="nm"><b>${esc(h.name)}</b>${h.yutai?'<span class="yu" title="株主優待あり">優</span>':''}</span><span class="mute num">${esc(h.code)}${m?` <span class="mg">信用${h.expiry?'・'+esc(h.expiry):''}</span>`:''}</span>${f}</div><div class="c v">${n2(h.shares)}</div><div class="c v"><span>${Number(h.price)>0?n2(h.price):'—'}<br><span class="mute">${n2(h.cost)}</span></span></div><div class="c v ${pl>=0?'pos':'neg'}"><span>${sgn(pl)}<br>${pct(r)}</span></div><div class="c v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}</div></summary>
-    <div class="ptx">
-      <div class="hk"><span>戦略</span><b><span class="dot" style="background:${s.c};display:inline-block;margin-right:4px"></span>${s.n}</b><span>評価額</span><b class="num">${m?'建玉 '+yen(p*h.shares):yen(p*h.shares)}</b>${h.priceAt?`<span>株価の時点</span><b>${esc(h.priceAt)}</b>`:''}</div>
-      <div class="hk"><span>年間配当</span><b>${dps?`1株${n2(dps)}円・利回り${yl.toFixed(2)}%`:(h.dps===0||h.dps==='0'?'なし（無配）':'未入力')}</b>${dps&&!m?`<span>受取見込み</span><b class="pos">年 約${yen(dps*h.shares)}（税引前）</b>`:''}</div>
-      ${m&&dps?'<p class="mute" style="font-size:13px;margin:4px 0">信用買いは配当金ではなく「配当落調整金」（税引き後に相当する額）を受け取ります。</p>':''}
-      ${h.yutai?`<div class="yt"><span class="yu">優</span><span><b>株主優待</b>：${esc(h.yutai)}<br>${elig}</span></div>`:'<p class="mute" style="font-size:13px;margin:4px 0">株主優待：なし</p>'}
+    return `<div class="bkx">
+      <div class="hk"><span>${m?'建単価':'取得単価'}</span><b>${n2(h.cost)}円</b><span>現在値</span><b>${Number(h.price)>0?n2(h.price)+'円':'未入力'}${h.priceAt?`（${esc(h.priceAt)}）`:''}</b><span>戦略</span><b><span class="dot" style="background:${s.c};display:inline-block;margin-right:4px"></span>${s.n}</b></div>
+      <div class="hk"><span>年間配当</span><b>${dps?`1株${n2(dps)}円・利回り${yl.toFixed(2)}%`:(h.dps===0||h.dps==='0'?'なし（無配）':'未入力')}</b>${dps&&!m?`<span>受取見込み</span><b class="pos">年 約${M(yen(dps*h.shares))}（税引前）</b>`:''}</div>
+      ${m&&dps?'<p style="font-size:13px;margin:4px 0;color:var(--bkmu)">信用買いは配当金ではなく「配当落調整金」を受け取ります。</p>':''}
+      ${h.yutai?`<div class="yt"><span class="yu">優</span><span><b>株主優待</b>：${esc(h.yutai)}<br>${elig}</span></div>`:'<p style="font-size:13px;margin:4px 0;color:var(--bkmu)">株主優待：なし</p>'}
       ${(h.stop||h.target)?`<div class="hk"><span>ライン</span><b>${h.stop?'損切り '+yen(h.stop):''}${h.stop&&h.target?'・':''}${h.target?'利確 '+yen(h.target):''}</b></div>`:''}
-      ${h.thesis?`<p class="mute" style="font-size:13px;margin:4px 0">${esc(h.thesis)}</p>`:''}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="rowbtn" data-e="${esc(h.id)}">編集</button><button class="rowbtn" data-c="${esc(h.id)}">決済</button><a class="go" style="align-self:center" href="${esc(qurl(h.name,h.code))}" target="_blank" rel="noopener">株価を見る↗</a></div>
-    </div></details>`};
-  const grp=(title,list)=>{if(!list.length)return'';const pl=list.reduce((a,h)=>a+(px(h)-h.cost)*h.shares,0),cb=list.reduce((a,h)=>a+h.cost*h.shares,0),dv=list.filter(h=>!isM(h)).reduce((a,h)=>a+(Number(h.dps)||0)*h.shares,0);
-    return `<div class="hg"><div class="hgh"><b>${title}</b><span class="mute">${list.length}銘柄</span><span class="num ${pl>=0?'pos':'neg'}">${sgn(pl)}（${pct(cb?pl/cb:0)}）</span>${dv?`<span class="mute">配当 年約${yen(dv)}</span>`:''}</div>
-    <div class="pt"><div class="ptr pth hlr"><div class="c n">銘柄</div><div class="c v">株数</div><div class="c v">現在<br>取得</div><div class="c v">損益</div><div class="c v">利回り</div></div>${list.map(row).join('')}</div></div>`};
-  $('#hWrap').innerHTML=grp('現物',o.filter(h=>!isM(h)))+grp('信用（買建）',o.filter(isM))+'<p class="pkf" style="margin-top:8px">行をタップすると配当・優待・ラインが開きます。<span class="yu" style="width:15px;height:15px;font-size:9px">優</span>は株主優待あり。</p>';
+      ${h.thesis?`<p style="font-size:13px;margin:4px 0;color:var(--bkmu)">${esc(h.thesis)}</p>`:''}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="rowbtn" data-e="${esc(h.id)}">編集</button><button class="rowbtn" data-c="${esc(h.id)}">決済</button><a class="go" style="align-self:center" href="${esc(qurl(h.name,h.code))}" target="_blank" rel="noopener">株価を見る↗</a></div>
+    </div>`};
+  const row=h=>{const p=px(h),m=isM(h),v=(p-h.cost)*h.shares,r=h.cost?(p/h.cost-1)*100:0;
+    const f=h.stop&&Number(h.price)>0&&h.price<=h.stop?'<span class="flag">損切り</span>':h.target&&Number(h.price)>0&&h.price>=h.target?'<span class="flag ok">利確</span>':'';
+    const third=m?`${M(sg(v))}<small class="${cls(v)}">${(r>0?'+':'')+r.toFixed(2)}%</small>`:`${M(Math.round(p*h.shares).toLocaleString('ja-JP')+'円')}<small class="${cls(v)}">${M(sg(v))}<wbr>(${(r>0?'+':'')+r.toFixed(2)}%)</small>`;
+    return `<details class="bkd"><summary class="bkr"><div><div class="nm">${esc(h.name)}${h.yutai?'<span class="yu" title="株主優待あり">優</span>':''}</div><div class="sub">${esc(h.code)} ${m?`<span class="mg">${esc(h.expiry||'信用')}</span>`:'特定'}${f}</div></div><div class="v">${n2(h.shares)}株<small style="color:#cfd3e6">(${m?n2(h.cost):'0'})</small></div><div class="v ${m?cls(v):''}">${third}</div></summary>${detail(h)}</details>`};
+  const rowDiv=h=>{const p=px(h),m=isM(h),dps=Number(h.dps)||0,yl=p>0&&dps>0?dps/p*100:0;
+    const yu=h.yutai?(m?'<small class="dn">優待：信用は対象外</small>':`<small class="up">優待あり</small>`):'<small style="color:var(--bkmu)">優待なし</small>';
+    return `<details class="bkd"><summary class="bkr bkdv"><div><div class="nm">${esc(h.name)}${h.yutai?'<span class="yu">優</span>':''}</div><div class="sub">${esc(h.code)} ${m?'<span class="mg">信用</span>':'特定'}</div></div><div class="v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}<small style="color:#cfd3e6">${dps?'1株'+n2(dps)+'円':''}</small></div><div class="v">${dps&&!m?M('約'+Math.round(dps*h.shares).toLocaleString('ja-JP')+'円'):(m&&dps?'調整金':'—')}${yu}</div></summary>${detail(h)}</details>`};
+  const head=hTab==='margin'?['銘柄<br>期限','建株数<br>(建単価)','評価損益<br>損益率']:hTab==='div'?['銘柄<br>預り','配当利回り<br>1株配当','年間受取<br>株主優待']:['銘柄<br>預り','保有株数<br>(注文数)','評価額<br>評価損益'];
+  const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。右上の「＋」から登録しましょう。'}</div>`;
+  $('#hWrap').innerHTML=summ+`<div class="bkh">${head.map(x=>`<div>${x}</div>`).join('')}</div>`+body+`<div class="bkfoot">行をタップすると取得単価・配当・優待・ラインが開きます。<span class="yu" style="width:14px;height:14px;font-size:9px">優</span>は株主優待あり。株価は「編集」から入れます。<br><span class="up">プラスは赤</span>・<span class="dn">マイナスは緑</span>で表示しています。</div>`;
 }
 
 function renderJournal(){
@@ -647,6 +713,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.dataset.e)openForm(t.dataset.e);
   if(t.dataset.c){closeId=t.dataset.c;const h=H.find(x=>x.id===closeId);$('#dlg2T').textContent=(h?.name||'')+' を決済';$('#c_price').value=h?.price||'';$('#c_date').value=today();$('#c_note').value='';$('#ov2').classList.add('on')}
   if(t.dataset.f){hf=t.dataset.f;renderHoldings()}
+  if(t.dataset.ht){hTab=t.dataset.ht;renderHoldings()}
+  if(t.dataset.hs){hSortOpen=!hSortOpen;renderHoldings()}
+  if(t.dataset.heye){hEye=!hEye;try{localStorage.setItem('okuHEye',hEye?'1':'0')}catch(_){};renderHoldings()}
   if(t.dataset.d){if(rState!=='idle'){rStopped=true;rStop()}bSel=t.dataset.d;renderBrief()}});
 
 $('#w_cancel').addEventListener('click',shut);
@@ -713,7 +782,7 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-24-1"></script>
-<script src="oku-cal.js?v=2026-12-24-1"></script>
+<script src="oku-extra.js?v=2026-12-28-1"></script>
+<script src="oku-cal.js?v=2026-12-28-1"></script>
 </body>
 </html>
