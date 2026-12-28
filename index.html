@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-28-4"></script>
+<script src="oku-shim.js?v=2026-12-28-5"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -295,6 +295,8 @@ td.r,th.r{text-align:right}
 .bkx .pos{color:#5fd47a}.bkx .neg{color:#ff7a7a}
 .bkx .rowbtn{background:var(--bkhd);color:#fff;border:1px solid var(--bkln);box-shadow:none}
 .bkx .go{color:#6cb6ff}
+.bkpw{padding:4px 14px 18px;background:var(--bkbg)}
+.bkpaste{width:100%;background:var(--bkac);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:600;padding:12px;min-height:46px;box-shadow:none}
 .bkn{padding:22px 16px;text-align:center;color:var(--bkmu);font-size:14px;background:var(--bkbg)}
 .bkfoot{padding:10px 14px 16px;color:var(--bkmu);font-size:12px;background:var(--bkbg);line-height:1.5}
 .bkdv>div:nth-child(2),.bkdv>div:nth-child(3){text-align:right}
@@ -543,9 +545,20 @@ function renderHoldings(){
     return `<details class="bkd"><summary class="bkr bkdv"><div><div class="nm">${esc(h.name)}${h.yutai?'<span class="yu">優</span>':''}</div><div class="sub">${esc(h.code)} ${m?'<span class="mg">信用</span>':'特定'}</div></div><div class="v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}<small style="color:#cfd3e6">${dps?'1株'+n2(dps)+'円':''}</small></div><div class="v">${dps&&!m?M('約'+Math.round(dps*h.shares).toLocaleString('ja-JP')+'円'):(m&&dps?'調整金':'—')}${yu}</div></summary>${detail(h)}</details>`};
   const head=hTab==='margin'?['銘柄<br>期限','建株数<br>(建単価)','評価損益<br>損益率']:hTab==='div'?['銘柄<br>預り','配当利回り<br>1株配当','年間受取<br>株主優待']:['銘柄<br>預り','保有株数<br>(注文数)','評価額<br>評価損益'];
   const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。右上の「＋」から登録しましょう。'}</div>`;
-  $('#hWrap').innerHTML=summ+`<div class="bkh">${head.map(x=>`<div>${x}</div>`).join('')}</div>`+body+`<div class="bkfoot">行をタップすると取得単価・配当・優待・ラインが開きます。<span class="yu" style="width:14px;height:14px;font-size:9px">優</span>は株主優待あり。株価は「編集」から入れます。<br><span class="up">プラスは赤</span>・<span class="dn">マイナスは緑</span>で表示しています。</div>`;
+  $('#hWrap').innerHTML=summ+`<div class="bkh">${head.map(x=>`<div>${x}</div>`).join('')}</div>`+body+`<div class="bkfoot">行をタップすると取得単価・配当・優待・ラインが開きます。<span class="yu" style="width:14px;height:14px;font-size:9px">優</span>は株主優待あり。株価は「編集」から入れます。<br><span class="up">プラスは赤</span>・<span class="dn">マイナスは緑</span>で表示しています。</div><div class="bkpw"><button type="button" class="bkpaste" data-hpaste="1">📋 Claudeの取り込みコードを貼り付けて反映</button></div>`;
 }
 
+
+/* Claudeが作った「取り込みコード」を貼り付けて保有一覧に反映する */
+const hParse=s=>{s=String(s||'');const i=s.indexOf('{'),j=s.lastIndexOf('}');if(i<0||j<=i)return null;try{const d=JSON.parse(s.slice(i,j+1));return d&&d.app==='okuhito-holdings'&&Array.isArray(d.items)?d:null}catch(_){return null}};
+const hGo=d=>{if(window.okuImportHoldings)window.okuImportHoldings(d);else toast('読み込み中です。少し待ってからもう一度押してください')};
+async function hPaste(){let txt='';try{txt=await navigator.clipboard.readText()}catch(_){}
+  const d=hParse(txt);if(d)return hGo(d);
+  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
+  box.innerHTML=`<div class="dlg"><h3>取り込みコードを貼り付け</h3><p style="font-size:14px;margin:4px 0 8px">Claudeが送った「{"app":"okuhito-holdings" …」で始まるコードを、下の枠を長押しして「ペースト」してください。</p><textarea rows="6" style="width:100%;font-size:13px" placeholder='{"app":"okuhito-holdings", ...}'></textarea><div class="acts"><button type="button" data-x>やめる</button><button type="button" class="pri" data-ok>反映する</button></div></div>`;
+  document.body.appendChild(box);const ta=box.querySelector('textarea');
+  box.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===box)box.remove();
+    if(ev.target.closest('[data-ok]')){const d=hParse(ta.value);if(!d)return toast('コードが読み取れません。全部コピーできているか確かめてください');box.remove();hGo(d)}})}
 function renderJournal(){
   const c=closed();
   $('#stats').innerHTML=Object.entries(ST).map(([k,s])=>{const x=c.filter(h=>h.strategy===k),pl=x.map(h=>(h.exitPrice-h.cost)*h.shares),rr=x.map(h=>h.exitPrice/h.cost-1),w=pl.filter(v=>v>0).length;
@@ -737,6 +750,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   if(t.dataset.c){closeId=t.dataset.c;const h=H.find(x=>x.id===closeId);$('#dlg2T').textContent=(h?.name||'')+' を決済';$('#c_price').value=h?.price||'';$('#c_date').value=today();$('#c_note').value='';$('#ov2').classList.add('on')}
   if(t.dataset.f){hf=t.dataset.f;renderHoldings()}
   if(t.dataset.ht){hTab=t.dataset.ht;renderHoldings()}
+  if(t.dataset.hpaste)hPaste();
   if(t.dataset.hs){hSortOpen=!hSortOpen;renderHoldings()}
   if(t.dataset.heye){hEye=!hEye;try{localStorage.setItem('okuHEye',hEye?'1':'0')}catch(_){};renderHoldings()}
   if(t.dataset.d){if(rState!=='idle'){rStopped=true;rStop()}bSel=t.dataset.d;renderBrief()}});
@@ -805,8 +819,8 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-28-4"></script>
-<script src="oku-cal.js?v=2026-12-28-4"></script>
-<script src="oku-swipe.js?v=2026-12-28-4"></script>
+<script src="oku-extra.js?v=2026-12-28-5"></script>
+<script src="oku-cal.js?v=2026-12-28-5"></script>
+<script src="oku-swipe.js?v=2026-12-28-5"></script>
 </body>
 </html>

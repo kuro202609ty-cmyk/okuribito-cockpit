@@ -118,7 +118,11 @@ $('#bkMake').addEventListener('click',async()=>{const s=O.S(),n=new Date(),stamp
  catch(e){toast(e&&e.name==='AbortError'?'バックアップをやめました':'バックアップを作れませんでした')}});
 $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;
  try{d=JSON.parse(await f.text())}catch(err){toast('このファイルは読み込めません');return}
- if(d&&d.app==='okuhito-holdings'&&Array.isArray(d.items)){
+ if(d&&d.app==='okuhito-holdings'&&Array.isArray(d.items)){impH(d);return}
+ if(!d||d.app!=='okuhito'){toast('億ヒトのバックアップではないようです');return}
+ impB(d)});
+/* 保有株の取り込み（ファイル・貼り付けの両方から使う） */
+function impH(d){
   const items=d.items.filter(x=>x&&x.code&&Number(x.shares)>0);
   const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
   box.innerHTML=`<div class="dlg"><h3>保有銘柄を取り込む</h3><p>${items.length}件の保有銘柄（${esc(d.note||'')}）を取り込みます。同じ銘柄・同じ口座の記録は新しい内容に置き換え、それ以外の記録やカレンダーはそのまま残します。</p><div class="acts"><button type="button" data-x>やめる</button><button class="pri" type="button" data-ok>取り込む</button></div></div>`;
@@ -130,14 +134,15 @@ $('#bkIn').addEventListener('change',async e=>{const f=e.target.files[0];e.targe
      if(same){S.holdings[same[0]]=Object.assign({},same[1],x,{id:same[0],status:'open'});up++}
      else{const id='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.holdings[id]=Object.assign({status:'open',strategy:'theme',created:x.opened||''},x,{id});add++}}
     if(O.save()){O.notify();toast(`取り込みました（新規${add}件・更新${up}件）`);location.hash='#holdings'}}});
-  return}
- if(!d||d.app!=='okuhito'){toast('億ヒトのバックアップではないようです');return}
+}
+window.okuImportHoldings=impH;
+function impB(d){
  const n=Object.values(d.holdings||{}).length,w=Object.values(d.days||{}).length;
  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
  box.innerHTML=`<div class="dlg"><h3>バックアップから戻す</h3><p>このバックアップ（銘柄${n}件・カレンダー${w}日分）の内容に置き換えます。今このiPhoneに入っている記録は消えます。</p><div class="acts"><button type="button" data-x>やめる</button><button type="button" class="pri" data-ok>置き換える</button></div></div>`;
  document.body.appendChild(box);
  box.addEventListener('click',ev=>{if(ev.target.closest('[data-x]')||ev.target===box)box.remove();
-  if(ev.target.closest('[data-ok]')){box.remove();if(O.replaceAll(d)){lastTxt();showLast();toast('バックアップから戻しました')}}})});
+  if(ev.target.closest('[data-ok]')){box.remove();if(O.replaceAll(d)){lastTxt();showLast();toast('バックアップから戻しました')}}})}
 
 /* ---- ルールの3戦略：当てはまる株を10個探す（Claudeに聞く） ---- */
 {const P={
