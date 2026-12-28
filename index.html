@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-28-3"></script>
+<script src="oku-shim.js?v=2026-12-28-4"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -303,7 +303,7 @@ td.r,th.r{text-align:right}
 </style>
 <section data-view="holdings" class="band">
  <div class="bk">
-  <div class="bkt"><button class="bkadd" id="addBtn" aria-label="銘柄を追加">＋</button><h2>保有一覧</h2><span></span></div>
+  <div class="bkt"><span></span><h2>保有一覧</h2><button class="bkadd" id="addBtn" aria-label="銘柄を追加">＋</button></div>
   <div class="bktab" id="hTabs" role="tablist"></div>
   <div id="hWrap"></div>
   <div class="bkf" id="hFilter" hidden></div>
@@ -542,7 +542,7 @@ function renderHoldings(){
     const yu=h.yutai?(m?'<small class="dn">優待：信用は対象外</small>':`<small class="up">優待あり</small>`):'<small style="color:var(--bkmu)">優待なし</small>';
     return `<details class="bkd"><summary class="bkr bkdv"><div><div class="nm">${esc(h.name)}${h.yutai?'<span class="yu">優</span>':''}</div><div class="sub">${esc(h.code)} ${m?'<span class="mg">信用</span>':'特定'}</div></div><div class="v">${yl?yl.toFixed(2)+'%':(h.dps===0||h.dps==='0'?'無配':'—')}<small style="color:#cfd3e6">${dps?'1株'+n2(dps)+'円':''}</small></div><div class="v">${dps&&!m?M('約'+Math.round(dps*h.shares).toLocaleString('ja-JP')+'円'):(m&&dps?'調整金':'—')}${yu}</div></summary>${detail(h)}</details>`};
   const head=hTab==='margin'?['銘柄<br>期限','建株数<br>(建単価)','評価損益<br>損益率']:hTab==='div'?['銘柄<br>預り','配当利回り<br>1株配当','年間受取<br>株主優待']:['銘柄<br>預り','保有株数<br>(注文数)','評価額<br>評価損益'];
-  const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。左上の「＋」から登録しましょう。'}</div>`;
+  const body=base.length?base.map(hTab==='div'?rowDiv:row).join(''):`<div class="bkn">${all.length?'この表示に当てはまる銘柄はありません。':'まだ保有銘柄がありません。右上の「＋」から登録しましょう。'}</div>`;
   $('#hWrap').innerHTML=summ+`<div class="bkh">${head.map(x=>`<div>${x}</div>`).join('')}</div>`+body+`<div class="bkfoot">行をタップすると取得単価・配当・優待・ラインが開きます。<span class="yu" style="width:14px;height:14px;font-size:9px">優</span>は株主優待あり。株価は「編集」から入れます。<br><span class="up">プラスは赤</span>・<span class="dn">マイナスは緑</span>で表示しています。</div>`;
 }
 
@@ -805,7 +805,8 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-28-3"></script>
-<script src="oku-cal.js?v=2026-12-28-3"></script>
+<script src="oku-extra.js?v=2026-12-28-4"></script>
+<script src="oku-cal.js?v=2026-12-28-4"></script>
+<script src="oku-swipe.js?v=2026-12-28-4"></script>
 </body>
 </html>
