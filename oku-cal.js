@@ -65,12 +65,24 @@ section[data-view="cal"] .calnav button{background:transparent!important}
 .csheet input{background:#121530;color:#fff;border-color:#2a2f52}
 .csheet .chips2 button,.csheet .acts button:not(.pri){background:#1b1f3d;color:#fff;border-color:#2a2f52}
 .csheet .pri{background:#1c8cff;border-color:#1c8cff;color:#fff}
-.csheet .pos{color:#ff4b4b}.csheet .neg{color:#25c346}`;
+.csheet .pos{color:#ff4b4b}.csheet .neg{color:#25c346}
+.cseg{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:10px;border-bottom:1px solid #2a2f52}
+.cseg button{background:none!important;border:0!important;border-radius:0;box-shadow:none;color:#9aa0bd!important;font-size:15px;padding:10px 0 8px;border-bottom:3px solid transparent!important;min-height:auto}
+.cseg button[aria-selected=true]{color:#fff!important;border-bottom-color:#1c8cff!important}
+.cpm{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+.cpm button{background:#1b1f3d;color:#fff;border:1px solid #2a2f52;border-radius:10px;min-height:44px;font-size:15px}
+.cpm button[data-s="1"][aria-pressed=true]{background:#ff4b4b;border-color:#ff4b4b}
+.cpm button[data-s="-1"][aria-pressed=true]{background:#25a83f;border-color:#25a83f}
+.csheet [data-pane][hidden]{display:none}
+section[data-view="cal"] .cwrap{position:relative;overflow:hidden;margin:0 calc(-1*max(5vw,16px));border-bottom:1px solid #2a2f52}
+section[data-view="cal"] .cwrap .cal{margin:0;border-bottom:0;will-change:transform}
+section[data-view="cal"] .cal.cwd{border-bottom:0}
+.cwrap .cghost{position:absolute;top:0;left:0;width:100%;pointer-events:none}`;
 document.head.appendChild(st);
 
 const sec=document.createElement('section');sec.dataset.view='cal';sec.className='band';
 sec.innerHTML=`<div class="ckt"><h2>カレンダー</h2></div><div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
-<div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
+<div class="cal cwd">${WK.map((w,i)=>`<div class="wd ${i==0?'u':i==6?'s':''}">${w}</div>`).join('')}</div><div class="cwrap" id="cWrap"><div class="cal" id="cGrid"></div></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
 const top=document.querySelector('header.top');if(top)sec.appendChild(top);
 dispatchEvent(new HashChangeEvent('hashchange'));
@@ -79,50 +91,85 @@ const today=new Date();today.setHours(0,0,0,0);const TK=key(today);
 let view=new Date(today.getFullYear(),today.getMonth(),1);
 const closedBy=()=>{const m={};for(const h of Object.values(O.S().holdings||{})){if(!h||h.status!=='closed'||!h.closed)continue;const pl=(Number(h.exitPrice)-Number(h.cost))*Number(h.shares||0);if(!Number.isFinite(pl))continue;(m[h.closed]=m[h.closed]||[]).push({h,pl})}return m};
 const dayRec=k=>(O.S().days||{})[k]||{};
-function render(){
- const y=view.getFullYear(),mo=view.getMonth(),C=closedBy(),D=O.S().days||{};
- $('#cYm').textContent=`${y}年${mo+1}月`;
- let h=WK.map((w,i)=>`<div class="wd ${i==0?'u':i==6?'s':''}">${w}</div>`).join('');
+function monthHTML(y,mo){const C=closedBy(),D=O.S().days||{};
+ let h='';
  const first=new Date(y,mo,1).getDay(),last=new Date(y,mo+1,0).getDate();
  for(let i=0;i<first;i++)h+='<div></div>';
  let mp=0,mt=0,mn=0,win=0;
  for(let i=1;i<=last;i++){const d=new Date(y,mo,i),k=key(d),w=d.getDay(),r=D[k]||{},c=C[k]||[];
-  const pl=c.reduce((a,x)=>a+x.pl,0),ts=Number(r.tsumi)||0;mp+=pl;mt+=ts;if(c.length){mn++;if(pl>0)win++}
+  const mpl=Number(r.pl)||0,pl=c.reduce((a,x)=>a+x.pl,0)+mpl,ts=Number(r.tsumi)||0,has=c.length||mpl;mp+=pl;mt+=ts;if(has){mn++;if(pl>0)win++}
   const cls=['d',HOL[k]?'hol':w==0?'sun':w==6?'sat':'',k==TK?'today':''].join(' ');
-  h+=`<button type="button" class="${cls}" data-k="${k}"><span class="n">${i}</span>${c.length?`<span class="p ${pl>=0?'pos':'neg'}">${man(pl)}</span>`:''}${ts?`<span class="t">積${man(ts).replace('+','')}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</button>`}
+  h+=`<button type="button" class="${cls}" data-k="${k}"><span class="n">${i}</span>${has?`<span class="p ${pl>=0?'pos':'neg'}">${man(pl)}</span>`:''}${ts?`<span class="t">積${man(ts).replace('+','')}</span>`:''}${r.memo?`<span class="m">${esc(r.memo)}</span>`:''}</button>`}
+ return {h,mp,mt,mn,win}}
+function render(){
+ const y=view.getFullYear(),mo=view.getMonth(),C=closedBy(),D=O.S().days||{};
+ $('#cYm').textContent=`${y}年${mo+1}月`;
+ const {h,mp,mt,mn,win}=monthHTML(y,mo);
  $('#cGrid').innerHTML=h;
  let yp=0,yt=0,at=0;const Y=String(y);
  for(const [k,arr] of Object.entries(C))if(k.startsWith(Y))yp+=arr.reduce((a,x)=>a+x.pl,0);
+ for(const [k,r] of Object.entries(D))if(k.startsWith(Y))yp+=Number(r.pl)||0;
  for(const [k,r] of Object.entries(D)){const v=Number(r.tsumi)||0;at+=v;if(k.startsWith(Y))yt+=v}
- $('#cSum').innerHTML=`<div><span>${mo+1}月の確定利益</span><b class="num ${mp>=0?'pos':'neg'}">${sgn(mp)}</b><small>決済した日 ${mn}日${mn?`・プラス ${win}日`:''}</small></div>
+ $('#cSum').innerHTML=`<div><span>${mo+1}月の確定利益</span><b class="num ${mp>=0?'pos':'neg'}">${sgn(mp)}</b><small>損益のある日 ${mn}日${mn?`・プラス ${win}日`:''}</small></div>
  <div><span>${mo+1}月の積立</span><b class="num">${yen(mt)}</b><small>積立の累計 ${yen(at)}</small></div>
  <div><span>${y}年の確定利益</span><b class="num ${yp>=0?'pos':'neg'}">${sgn(yp)}</b></div>
  <div><span>${y}年の積立</span><b class="num">${yen(yt)}</b></div>`;
 }
 function openDay(k){
- const d=new Date(k+'T00:00'),c=closedBy()[k]||[],r=dayRec(k),pl=c.reduce((a,x)=>a+x.pl,0);
+ const d=new Date(k+'T00:00'),c=closedBy()[k]||[],r=dayRec(k),cpl=c.reduce((a,x)=>a+x.pl,0);
+ const m0=Number(r.pl)||0;let sgnv=m0<0?-1:1,tab=(r.tsumi&&!m0)?'t':'p';
  const box=document.createElement('div');box.className='ov on';box.setAttribute('role','dialog');
  box.innerHTML=`<form class="dlg csheet"><h3>${d.getMonth()+1}月${d.getDate()}日（${WK[d.getDay()]}）</h3>
- <div class="mute" style="font-size:13px;font-weight:700">確定した利益</div>
- ${c.length?c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">${esc(x.h.code)}</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join('')+`<div class="tr"><span>合計</span><b class="num ${pl>=0?'pos':'neg'}">${sgn(pl)}</b></div>`:'<p class="mute" style="margin:6px 0 10px;font-size:14px">この日に決済した取引はありません。決済は「保有」タブの「決済」から記録できます。</p>'}
- <div class="fg" style="margin-top:12px"><label class="w">積立（円）<input id="cT" type="text" inputmode="numeric" value="${r.tsumi?Number(r.tsumi).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
- <div class="fg" style="margin-top:12px"><label class="w">メモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：NISA積立、つみたて投資枠"></label></div>
+ <div class="cseg" role="tablist"><button type="button" data-tab="p">利益・損益</button><button type="button" data-tab="t">積立</button></div>
+ <div data-pane="p">
+  ${c.length?`<div class="mute" style="font-size:13px;font-weight:700;margin-top:10px">決済の記録から（自動）</div>`+c.map(x=>`<div class="tr"><span><b>${esc(x.h.name)}</b> <span class="mute">${esc(x.h.code)}</span></span><b class="num ${x.pl>=0?'pos':'neg'}">${sgn(x.pl)}</b></div>`).join(''):''}
+  <div class="fg" style="margin-top:12px"><label class="w">${c.length?'ほかの損益（手入力・円）':'この日の損益（円）'}<input id="cP" type="text" inputmode="numeric" value="${m0?Math.abs(m0).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
+  <div class="cpm"><button type="button" data-s="1">＋ 利益</button><button type="button" data-s="-1">− 損失</button></div>
+  <div class="tr"><span>この日の合計</span><b class="num" id="cPT"></b></div>
+ </div>
+ <div data-pane="t">
+  <div class="fg" style="margin-top:12px"><label class="w">積立（円）<input id="cT" type="text" inputmode="numeric" value="${r.tsumi?Number(r.tsumi).toLocaleString('ja-JP'):''}" placeholder="0"></label></div>
+ </div>
+ <div class="fg" style="margin-top:12px"><label class="w">メモ<input id="cM" value="${esc(r.memo||'')}" maxlength="40" placeholder="例：NISA積立、利確メモ"></label></div>
  <div class="acts"><button type="button" data-x>やめる</button><button class="pri" type="submit">保存</button></div></form>`;
  document.body.appendChild(box);
- const ti=box.querySelector('#cT');
- ti.addEventListener('input',()=>{const v=ti.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,10);ti.value=v?(+v).toLocaleString('ja-JP'):''});
- box.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){ti.value=(+b.dataset.v).toLocaleString('ja-JP')}if(e.target.closest('[data-x]')||e.target===box)box.remove()});
+ const ti=box.querySelector('#cT'),pi=box.querySelector('#cP');
+ const num=el=>+el.value.replace(/,/g,'')||0;
+ const fmt=el=>{const v=el.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[^0-9]/g,'').slice(0,10);el.value=v?(+v).toLocaleString('ja-JP'):''};
+ const upd=()=>{box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  box.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==tab);
+  box.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.s)===sgnv));
+  const tot=cpl+sgnv*num(pi),o=box.querySelector('#cPT');o.textContent=sgn(tot);o.className='num '+(tot>=0?'pos':'neg')};
+ upd();
+ ti.addEventListener('input',()=>fmt(ti));pi.addEventListener('input',()=>{fmt(pi);upd()});
+ box.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){tab=tb.dataset.tab;upd()}
+  const sb=e.target.closest('[data-s]');if(sb){sgnv=Number(sb.dataset.s);upd()}
+  if(e.target.closest('[data-x]')||e.target===box)box.remove()});
  box.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const s=O.S();s.days=s.days||{};
-  const t=+ti.value.replace(/,/g,'')||0,m=box.querySelector('#cM').value.trim();
-  if(t||m)s.days[k]={tsumi:t,memo:m};else delete s.days[k];
+  const t=num(ti),p=sgnv*num(pi),m=box.querySelector('#cM').value.trim();
+  if(t||p||m){const o={tsumi:t,memo:m};if(p)o.pl=p;s.days[k]=o}else delete s.days[k];
   if(O.save()){O.notify();box.remove()}});
 }
 $('#cGrid').addEventListener('click',e=>{const b=e.target.closest('.d');if(b)openDay(b.dataset.k)});
 const mv=n=>{view.setMonth(view.getMonth()+n);render()};
 $('#cPrev').addEventListener('click',()=>mv(-1));$('#cNext').addEventListener('click',()=>mv(1));
-{let sx=null,sy=0,sw=false;const g=$('#cGrid');
- g.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;sw=false});
- g.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){sw=true;mv(dx<0?1:-1)}});
+{const wrap=$('#cWrap'),g=$('#cGrid');let sx=0,sy=0,st=0,mode=0,dx=0,W=1,gh=null,gd=0,busy=false,sw=false;
+ const ghost=dir=>{if(gh&&gd===dir)return;if(gh)gh.remove();gd=dir;const v=new Date(view.getFullYear(),view.getMonth()+dir,1);
+  gh=document.createElement('div');gh.className='cal cghost';gh.innerHTML=monthHTML(v.getFullYear(),v.getMonth()).h;wrap.appendChild(gh)};
+ const place=()=>{g.style.transform=`translate3d(${dx}px,0,0)`;if(gh)gh.style.transform=`translate3d(${dx+(gd>0?W:-W)}px,0,0)`;
+  const v=new Date(view.getFullYear(),view.getMonth()+(Math.abs(dx)>W/2?gd:0),1);$('#cYm').textContent=`${v.getFullYear()}年${v.getMonth()+1}月`};
+ const reset=()=>{g.style.transition='';g.style.transform='';if(gh){gh.remove();gh=null}gd=0;dx=0};
+ g.addEventListener('touchstart',e=>{if(busy||e.touches.length!==1)return;const p=e.touches[0];sx=p.clientX;sy=p.clientY;st=performance.now();mode=0;dx=0;W=wrap.clientWidth||innerWidth;sw=false},{passive:true});
+ g.addEventListener('touchmove',e=>{if(busy||mode<0)return;const p=e.touches[0],mx=p.clientX-sx,my=p.clientY-sy;
+  if(mode===0){if(Math.abs(mx)<10&&Math.abs(my)<10)return;if(Math.abs(mx)>Math.abs(my)*1.3)mode=1;else{mode=-1;return}}
+  e.preventDefault();ghost(mx<0?1:-1);dx=mx;place()},{passive:false});
+ const end=()=>{if(mode!==1){mode=0;return}mode=0;sw=true;setTimeout(()=>sw=false,450);
+  const v=dx/Math.max(1,performance.now()-st),go=Math.abs(dx)>W*.3||(Math.abs(dx)>40&&Math.abs(v)>.5&&Math.sign(v)===Math.sign(dx));
+  busy=true;const tr='transform .24s cubic-bezier(.2,.8,.2,1)';g.style.transition=tr;if(gh)gh.style.transition=tr;
+  if(go){g.style.transform=`translate3d(${gd>0?-W:W}px,0,0)`;gh.style.transform='translate3d(0,0,0)'}
+  else{g.style.transform='translate3d(0,0,0)';if(gh)gh.style.transform=`translate3d(${gd>0?W:-W}px,0,0)`}
+  setTimeout(()=>{const n=gd;reset();if(go){view.setMonth(view.getMonth()+n)}render();busy=false},250)};
+ g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
  g.addEventListener('click',e=>{if(sw){sw=false;e.stopImmediatePropagation()}},true)}
 O.on(render);render();
 })();
