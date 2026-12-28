@@ -32,11 +32,44 @@ section[data-view="cal"] header.top>.band{padding:0;max-width:none}
 .calsum span{display:block;font-size:12px;color:var(--mute)}.calsum b{font-size:clamp(18px,5.5vw,24px);white-space:nowrap}
 .calsum small{display:block;font-size:12px;color:var(--mute)}
 .csheet .tr{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
-.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips2 button{min-height:40px;font-size:15px}`;
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.chips2 button{min-height:40px;font-size:15px}
+/* 証券アプリ風（黒と紺） */
+section[data-view="cal"],.csheet{--bg:#000;--card:#0a0c1c;--panel:#121530;--ink:#fff;--mute:#9aa0bd;--line:#2a2f52;--up:#ff4b4b;color-scheme:dark;color:#fff}
+section[data-view="cal"]{background:#000;padding-top:0;min-height:calc(100dvh - 54px);max-width:none;font-family:-apple-system,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif}
+section[data-view="cal"] .pos{color:#ff4b4b}section[data-view="cal"] .neg{color:#25c346}
+.ckt{background:#121530;margin:0 calc(-1*max(5vw,16px));padding:12px 6px 6px;text-align:center}
+.ckt h2{margin:0;font-size:21px;font-weight:500;letter-spacing:.06em;color:#fff}
+section[data-view="cal"] .calnav{margin:0 calc(-1*max(5vw,16px));background:#121530;border-bottom:3px solid #1c8cff;padding:2px 0 6px}
+section[data-view="cal"] .calnav b{color:#fff;font-size:16px;font-weight:500}
+section[data-view="cal"] .calnav button{color:#cfd3e6;opacity:1;font-size:14px}
+section[data-view="cal"] .cal{gap:0;margin:0 calc(-1*max(5vw,16px));border-bottom:1px solid #2a2f52}
+section[data-view="cal"] .cal .wd{background:#1b1f3d;color:#e6e8f2;font-size:13px;padding:7px 0;border-left:1px solid #2a2f52}
+section[data-view="cal"] .cal .wd:first-child{border-left:0}
+section[data-view="cal"] .cal .wd.u{color:#ff7a7a}section[data-view="cal"] .cal .wd.s{color:#6cb6ff}
+section[data-view="cal"] .cal>div:not(.wd){border-top:1px solid #2a2f52;background:#000}
+section[data-view="cal"] .cal .d{border:0;border-top:1px solid #2a2f52;border-left:1px solid #2a2f52;border-radius:0;background:#0a0c1c;min-height:64px;padding:4px 3px;box-shadow:none}
+section[data-view="cal"] .cal .d.sat{background:#0c1a33}section[data-view="cal"] .cal .d.sun,section[data-view="cal"] .cal .d.hol{background:#231018}
+section[data-view="cal"] .cal .d.sun .n,section[data-view="cal"] .cal .d.hol .n{color:#ff7a7a}section[data-view="cal"] .cal .d.sat .n{color:#6cb6ff}
+section[data-view="cal"] .cal .d .n{color:#fff;font-weight:500;font-size:14px}
+section[data-view="cal"] .cal .d.today{border:0;border-top:1px solid #2a2f52;border-left:1px solid #2a2f52;padding:4px 3px;box-shadow:inset 0 0 0 2px #1c8cff;background:#141a3d}
+section[data-view="cal"] .cal .t{color:#c4a8ff}
+section[data-view="cal"] .cal .m{background:#2b2a14;color:#f3e7a6}
+section[data-view="cal"] .calsum{gap:0;margin:12px calc(-1*max(5vw,16px)) 0;border-top:1px solid #2a2f52}
+section[data-view="cal"] .calsum div{background:#000;border:0;border-bottom:1px solid #2a2f52;border-radius:0;padding:12px 14px}
+section[data-view="cal"] .calsum div:nth-child(odd){border-right:1px solid #2a2f52}
+section[data-view="cal"] .calsum span,section[data-view="cal"] .calsum small{color:#9aa0bd}
+section[data-view="cal"] .calsum b{font-weight:500}
+section[data-view="cal"] button:not(.d):not(.play){background-color:#1b1f3d;color:#fff;border-color:#2a2f52}
+section[data-view="cal"] .calnav button{background:transparent!important}
+.csheet{background:#0a0c1c!important;border:1px solid #2a2f52}
+.csheet input{background:#121530;color:#fff;border-color:#2a2f52}
+.csheet .chips2 button,.csheet .acts button:not(.pri){background:#1b1f3d;color:#fff;border-color:#2a2f52}
+.csheet .pri{background:#1c8cff;border-color:#1c8cff;color:#fff}
+.csheet .pos{color:#ff4b4b}.csheet .neg{color:#25c346}`;
 document.head.appendChild(st);
 
 const sec=document.createElement('section');sec.dataset.view='cal';sec.className='band';
-sec.innerHTML=`<div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
+sec.innerHTML=`<div class="ckt"><h2>カレンダー</h2></div><div class="calnav"><button type="button" id="cPrev" aria-label="前の月">◀</button><b id="cYm"></b><button type="button" id="cNext" aria-label="次の月">▶</button></div>
 <div class="cal" id="cGrid"></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
 const top=document.querySelector('header.top');if(top)sec.appendChild(top);
