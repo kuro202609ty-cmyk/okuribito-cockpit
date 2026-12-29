@@ -13,7 +13,7 @@ const st=document.createElement('style');st.textContent=`
 .mc .row{display:flex;flex-wrap:wrap;gap:8px}
 .mc textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px}
 .mc a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;text-decoration:none}
-.bk{margin-top:22px}.bk .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.bkup{margin-top:22px}.bkup .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .bk label.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}`;
 st.textContent+=`
 .lite #idx,.lite #wl,.lite #picks,.lite nav.tabs a[href="#today"],.lite section[data-view="today"]{display:none!important}`;
@@ -101,8 +101,8 @@ function showLast(){const c=O.S().settings?.check;$('#mcLast').textContent=c&&c.
 /* showLast */
 
 /* ---- バックアップ ---- */
-const rules=document.querySelector('section[data-view="rules"]');
-const bk=document.createElement('div');bk.className='card bk';
+const rules=document.querySelector('section[data-view="memo"]');
+const bk=document.createElement('div');bk.className='card bkup';
 bk.innerHTML=`<h3>データのバックアップ</h3><p class="mute" style="margin:0;font-size:14px">保有銘柄・売買記録・現金・カレンダーの積立は、このiPhoneの中にだけ保存されています。ときどきバックアップを作って「ファイル」アプリやiCloud Driveに保存してください。機種変更のときもこのファイルで戻せます。</p>
 <p class="mute" style="font-size:13px;margin:8px 0 0">最後のバックアップ：<b id="bkLast"></b></p>
 <div class="row"><button class="pri" id="bkMake" type="button">バックアップを作る</button><label class="btn">バックアップから戻す<input type="file" id="bkIn" accept=".json,application/json" hidden></label></div>`;

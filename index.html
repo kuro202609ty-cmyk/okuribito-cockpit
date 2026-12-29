@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<script src="oku-shim.js?v=2026-12-28-11"></script>
+<script src="oku-shim.js?v=2026-12-30-1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -210,7 +210,7 @@ ul.li{margin:0;padding-left:1.1em}ul.li li{margin:4px 0}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 <nav class="tabs" aria-label="表示切替"><div class="in">
-  <a href="#cal">カレンダー</a><a href="#today">今日</a><a href="#holdings">保有</a><a href="#journal">記録</a><a href="#rules">ルール</a>
+  <a href="#cal">カレンダー</a><a href="#today">今日</a><a href="#holdings">保有</a><a href="#journal">記録</a><a href="#memo">監視</a>
 </div><button type="button" class="xbk" id="pgBack" aria-label="1つ前の画面に戻る">×</button></nav>
 
 <main>
@@ -300,7 +300,7 @@ td.r,th.r{text-align:right}
 .bkx .go{color:#6cb6ff}
 .bkpw{padding:4px 14px 18px;background:var(--bkbg)}
 .bkpaste{width:100%;background:var(--bkac);color:#fff;border:0;border-radius:10px;font-size:15px;font-weight:600;padding:12px;min-height:46px;box-shadow:none}
-section[data-view="journal"],section[data-view="holdings"]{background:#000;min-height:calc(100dvh - 54px);max-width:none}
+section[data-view="journal"],section[data-view="holdings"],section[data-view="memo"]{background:#000;min-height:calc(100dvh - 54px);max-width:none}
 .jyr{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--bkbg);padding:10px 0 2px}
 .jyr b{font-size:16px;font-weight:500;min-width:110px;text-align:center}
 .jyr button{background:none;border:0;box-shadow:none;color:#cfd3e6;font-size:14px;padding:6px 10px;min-height:auto}
@@ -350,16 +350,13 @@ section[data-view="journal"],section[data-view="holdings"]{background:#000;min-h
  </div>
 </section>
 
-<section data-view="rules" class="band">
-  <h2>運用ルール</h2>
-  <p class="mute" style="margin:0">迷ったらここに戻る。数値はアプリの警告にも使われます。</p>
-  <div class="grid2">
-    <div class="card"><h3><span class="dot" style="background:var(--v)"></span>割安投資 50%｜1〜3年</h3><ul class="li"><li>PBR1倍割れ＋ROE改善・増配・自社株買い</li><li>同業よりPERが低く、業績は伸びている</li><li>買い：上方修正・還元強化の直後、地合い悪化の連れ安</li><li>売り：同業並みの評価に戻った、買った理由が崩れた</li></ul></div>
-    <div class="card"><h3><span class="dot" style="background:var(--t)"></span>テーマ投資 30%｜3〜12か月</h3><ul class="li"><li>国策・大きな需要の流れ。本命1社＋出遅れ二番手</li><li>買い：話題になり始めた初動か、最初の急騰後の押し目</li><li>売り：誰もが話題にする、好材料でも上がらない</li><li>損切り：買値から −10%</li></ul></div>
-    <div class="card"><h3><span class="dot" style="background:var(--s)"></span>スイング 20%｜数日〜数週間</h3><ul class="li"><li>25日線が上向きの押し目、出来高を伴う高値ブレイク、好決算後の追随</li><li>利確 +10〜15%、損切り −5〜7%</li><li>利益が損失の2倍以上見込める場面だけ入る</li></ul></div>
-    <div class="card"><h3>全戦略に共通</h3><ul class="li"><li>1銘柄は総資産の15%まで（超えると警告）</li><li>損切りは機械的に。ナンピンはしない</li><li>5・8・11・2月の決算期に入れ替え</li><li>毎年TOPIXと比べ、負けた戦略は配分を減らす</li></ul></div>
-  </div>
-  <p class="mute" style="font-size:14px;margin-top:18px">このアプリは記録と判断の補助です。投資助言ではありません。売買の判断はご自身で行ってください。</p>
+<section data-view="memo" class="band">
+ <div class="bk">
+  <div class="bkt"><span></span><h2>監視メモ</h2><button class="bkadd" id="mAdd" aria-label="監視銘柄を追加">＋</button></div>
+  <div class="bktab" id="mTabs" role="tablist"></div>
+  <div id="mWrap"></div>
+ </div>
+ <p class="mute" style="font-size:13px;margin:14px 0 0;color:#9aa0bd">このアプリは記録と判断の補助です。投資助言ではありません。売買の判断はご自身で行ってください。</p>
 </section>
 </main>
 
@@ -441,7 +438,7 @@ let H=[],B=[],cash=null,cashVer=null,db=null,editId=null,closeId=null,hf='all',b
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2600)};
 
 /* ---------- routing ---------- */
-const views=['cal','today','holdings','journal','rules'];
+const views=['cal','today','holdings','journal','memo'];
 const route=()=>{const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'cal';
   document.querySelectorAll('section[data-view]').forEach(s=>s.classList.toggle('on',s.dataset.view===v));
   document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'))};
@@ -905,8 +902,9 @@ $('#frm4').addEventListener('submit',async e=>{e.preventDefault();const q=$('#w_
 })();
 }
 </script>
-<script src="oku-extra.js?v=2026-12-28-11"></script>
-<script src="oku-cal.js?v=2026-12-28-11"></script>
-<script src="oku-swipe.js?v=2026-12-28-11"></script>
+<script src="oku-extra.js?v=2026-12-30-1"></script>
+<script src="oku-cal.js?v=2026-12-30-1"></script>
+<script src="oku-swipe.js?v=2026-12-30-1"></script>
+<script src="oku-memo.js?v=2026-12-30-1"></script>
 </body>
 </html>
