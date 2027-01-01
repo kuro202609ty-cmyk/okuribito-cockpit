@@ -216,6 +216,5 @@ $('#cPrev').addEventListener('click',()=>mv(-1));$('#cNext').addEventListener('c
  g.addEventListener('touchend',end);g.addEventListener('touchcancel',end);
  g.addEventListener('click',e=>{if(sw){sw=false;e.stopImmediatePropagation()}},true)}
 window.okuOpenDay=openDay;
-setTimeout(()=>window.okuPlaceNav&&window.okuPlaceNav(),0);
 O.on(render);render();
 })();
