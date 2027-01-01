@@ -14,7 +14,7 @@ const place=()=>{const t=`translate3d(${dx}px,0,0)`;A.style.transform=t;if(N)N.s
 const prep=dir=>{const o=order(),i=o.indexOf(cur());nbV=o[i+dir]||null;
   if(N&&N!==secOf(nbV)){clear(N);N=null}
   if(nbV&&!N){N=secOf(nbV);if(!N)return;
-    const navH=nav?nav.getBoundingClientRect().height:0,mainTop=main.getBoundingClientRect().top+scrollY;
+    const navH=0,mainTop=main.getBoundingClientRect().top+scrollY;
     const top=Math.max(A.offsetTop,scrollY+navH-mainTop);
     Object.assign(N.style,{display:'block',position:'absolute',top:top+'px',left:'0',width:'100%',zIndex:'1',willChange:'transform'})}};
 addEventListener('touchstart',e=>{if(busy||e.touches.length!==1||document.querySelector('.ov.on'))return;
@@ -37,7 +37,7 @@ const end=e=>{if(mode!==1||!A){mode=0;return}mode=0;
   else{A.style.transform='translate3d(0,0,0)';if(N)N.style.transform=`translate3d(${dx<0?W:-W}px,0,0)`}
   setTimeout(()=>{const a=A,n=N,target=nbV;
     if(go){location.hash='#'+target;
-      const navH=nav?nav.getBoundingClientRect().height:0,mainTop=main.getBoundingClientRect().top+scrollY;
+      const navH=0,mainTop=main.getBoundingClientRect().top+scrollY;
       const want=mainTop+secOf(target).offsetTop*0-navH;if(scrollY>want)scrollTo(0,Math.max(0,want))}
     clear(a);clear(n);A=N=null;nbV=null;dx=0;busy=false},250)};
 addEventListener('touchend',end);addEventListener('touchcancel',end);
