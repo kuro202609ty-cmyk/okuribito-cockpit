@@ -100,6 +100,14 @@ section[data-view="cal"] .cwrap .cal .p{font-weight:800;font-size:12px}
 section[data-view="cal"] .cwrap .pos{color:#d6141b}section[data-view="cal"] .cwrap .neg{color:#0a8f35}
 section[data-view="cal"] .cwrap .cal .t{color:#6a3fc9;font-weight:700}
 section[data-view="cal"] .cwrap .cal .m{background:#fff3c4;color:#5a4a00}
+.cwrap .cins{display:grid;gap:1px;background:#d6d9e2;border-top:1px solid #d6d9e2;border-left:1px solid #d6d9e2;min-width:0}
+.cwrap .cins.c2{grid-template-columns:1fr 1fr}.cwrap .cins.c4{grid-template-columns:repeat(4,1fr)}
+.cwrap .cins>div{background:#f6f7fb;padding:4px 5px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.cwrap .cins span{font-size:9.5px;color:#5b6078;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.cwrap .cins b{font-size:13px;font-weight:800;color:#1a1d2e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;line-height:1.35}
+.cwrap .cins b small{font-size:9px;font-weight:600;margin-left:1px}
+.cwrap .cins b.ts{color:#6a3fc9}
+section[data-view="cal"] .calsum[hidden]{display:none}
 .cwrap .cghost{position:absolute;top:0;left:0;width:100%;pointer-events:none}`;
 document.head.appendChild(st);
 
@@ -128,7 +136,9 @@ function render(){
  const y=view.getFullYear(),mo=view.getMonth(),C=closedBy(),D=O.S().days||{};
  $('#cYm').textContent=`${y}年${mo+1}月`;
  const {h,mp,mt,mn,win}=monthHTML(y,mo);
- $('#cGrid').innerHTML=h;
+ const first=new Date(y,mo,1).getDay(),last=new Date(y,mo+1,0).getDate(),tail=(7-(first+last)%7)%7;
+ const slot=tail>=3?{row:Math.ceil((first+last)/7),col:(first+last)%7+1,n:tail}:first>=3?{row:1,col:1,n:first}:null;
+ $('#cGrid').innerHTML=slot&&slot.row===1?h.replace('<div></div>'.repeat(first),''):h;
  let yp=0,yt=0,at=0;const Y=String(y);
  for(const [k,arr] of Object.entries(C))if(k.startsWith(Y))yp+=arr.reduce((a,x)=>a+x.pl,0);
  for(const [k,r] of Object.entries(D))if(k.startsWith(Y))yp+=Number(r.pl)||0;
@@ -137,6 +147,13 @@ function render(){
  <div><span>${mo+1}月の積立</span><b class="num">${yen(mt)}</b><small>積立の累計 ${yen(at)}</small></div>
  <div><span>${y}年の確定利益</span><b class="num ${yp>=0?'pos':'neg'}">${sgn(yp)}</b></div>
  <div><span>${y}年の積立</span><b class="num">${yen(yt)}</b></div>`;
+ /* 月末（足りなければ月初）の空いたマスに集計を小さく入れる */
+ const sum=$('#cSum');
+ if(slot){const k=n=>Math.abs(n)>=1e6?(n/1e4).toLocaleString('ja-JP',{maximumFractionDigits:0})+'万':Math.round(n).toLocaleString('ja-JP');
+  const pm=v=>(v>0?'+':v<0?'−':'±')+k(Math.abs(v));
+  const cells=[[`${mo+1}月の損益`,pm(mp),mp>=0?'pos':'neg'],[`${mo+1}月の積立`,k(mt),'ts'],[`${y}年の損益`,pm(yp),yp>=0?'pos':'neg'],[`${y}年の積立`,k(yt),'ts']];
+  $('#cGrid').insertAdjacentHTML('beforeend',`<div class="cins c${slot.n>=5?4:2}" style="grid-row:${slot.row};grid-column:${slot.col} / span ${slot.n}" aria-label="今月と今年の集計">${cells.map(([l,v,c])=>`<div><span>${l}</span><b class="${c}">${v}<small>円</small></b></div>`).join('')}</div>`);
+  sum.hidden=true}else sum.hidden=false;
 }
 const toast=m=>{const t=document.getElementById('toast');if(!t)return;t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2200)};
 /* 1日の記録：損益と積立を1件ずつ足していく（合計は pl / tsumi に入れておく） */
