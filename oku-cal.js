@@ -108,6 +108,9 @@ section[data-view="cal"] .cwrap .cal .m{background:#fff3c4;color:#5a4a00}
 .cwrap .cins b small{font-size:9px;font-weight:600;margin-left:1px}
 .cwrap .cins b.ts{color:#6a3fc9}
 section[data-view="cal"] .calsum[hidden]{display:none}
+section[data-view="cal"] .tshow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:10px 0 6px;min-height:42px;background:#121530;color:#cfd3e6;border:1px solid #2a2f52;border-radius:10px;font-size:14px;font-weight:600;box-shadow:none}
+section[data-view="cal"] .tshow[aria-expanded=true]{color:#fff}
+section[data-view="cal"] #fold[hidden]{display:none}
 .cwrap .cghost{position:absolute;top:0;left:0;width:100%;pointer-events:none}`;
 document.head.appendChild(st);
 
@@ -116,6 +119,11 @@ sec.innerHTML=`<div class="ckt"><h2>カレンダー</h2></div><div class="calnav
 <div class="cal cwd">${WK.map((w,i)=>`<div class="wd ${i==0?'u':i==6?'s':''}">${w}</div>`).join('')}</div><div class="cwrap" id="cWrap"><div class="cal" id="cGrid"></div></div><div class="calsum" id="cSum"></div>`;
 const main=document.querySelector('main');if(main)main.prepend(sec);
 const top=document.querySelector('header.top');if(top)sec.appendChild(top);
+/* 総資産はふだん隠しておき、押したときだけ見せる（アプリを開くたびに隠れた状態に戻る） */
+{const fd=document.getElementById('fold');if(fd){const b=document.createElement('button');b.type='button';b.className='tshow';b.setAttribute('aria-expanded','false');
+ const set=v=>{fd.hidden=!v;b.setAttribute('aria-expanded',String(v));b.innerHTML=v?'総資産を閉じる <span aria-hidden="true">▲</span>':'💰 総資産を見る <span aria-hidden="true">▼</span>';if(v)fd.open=true};
+ set(false);fd.before(b);b.addEventListener('click',()=>set(fd.hidden));
+ addEventListener('hashchange',()=>set(false))}}
 dispatchEvent(new HashChangeEvent('hashchange'));
 
 const today=new Date();today.setHours(0,0,0,0);const TK=key(today);
